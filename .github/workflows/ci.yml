@@ -1,0 +1,85 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Server zum schnellen Prüfen, dazu ein echtes Windows 11.
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      # Dieses Windows wird nach dem Lauf weggeworfen. Nur hier dürfen Tests schreiben.
+      TWEAKER_INTEGRATION: 1
+      TWEAKER_BILDER: ${{ github.workspace }}\bilder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: mkdir bilder
+      - run: dotnet build -c Release
+      - run: dotnet test -c Release --no-build --logger "console;verbosity=detailed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-${{ matrix.os }}
+          path: bilder
+          retention-days: 5
+
+  exe:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/GamingTweaker -c Release -r win-x64 --self-contained -o fertig
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: fertig/PC-Gaming-Tweaker.exe
+          retention-days: 5
+
+  start-ohne-dotnet:
+    needs: exe
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+      - name: .NET entfernen und Programm im Testmodus starten
+        shell: pwsh
+        run: |
+          foreach ($d in "$env:ProgramFiles\dotnet", "${env:ProgramFiles(x86)}\dotnet", "$env:ProgramFiles\dotnet\x64") { if (Test-Path $d) { Rename-Item $d "weg-$(Get-Random)" } }
+          if (Get-Command dotnet -ErrorAction Ignore) { throw ".NET ist noch da" }
+          $p = Start-Process .\PC-Gaming-Tweaker.exe -ArgumentList '--test-mode','--report','bericht.json','--screenshot','bild.png' -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Das Programm wurde nicht fertig.' }
+          if ($p.ExitCode -ne 0) { Get-Content "$env:TEMP\pc-gaming-tweaker-error.txt" -ErrorAction Ignore; throw "Exitcode $($p.ExitCode)" }
+          Get-Content bericht.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: start-${{ matrix.os }}
+          path: |
+            bericht.json
+            bild.png
+          retention-days: 5

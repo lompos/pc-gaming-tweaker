@@ -9,9 +9,12 @@ public static class ModeSelector
 {
     public static ModeSuggestion Suggest(IReadOnlyList<GpuInfo> gpus)
     {
-        var nvidia = gpus.FirstOrDefault(g => g.Vendor == GpuVendor.Nvidia);
         // Grafik im Ryzen-Prozessor zählt nicht als AMD-Grafikkarte.
-        var amd = gpus.FirstOrDefault(g => g.Vendor == GpuVendor.Amd && g.Kind != GpuKind.Integrated);
+        var cards = gpus.Where(g => g.Vendor == GpuVendor.Nvidia || (g.Vendor == GpuVendor.Amd && g.Kind != GpuKind.Integrated)).ToList();
+        // Eine in Windows abgeschaltete Karte kann niemand zum Spielen nutzen. Sie zählt nur, wenn es keine andere gibt.
+        if (cards.Any(g => g.State != DriverState.Disabled)) cards.RemoveAll(g => g.State == DriverState.Disabled);
+        var nvidia = cards.FirstOrDefault(g => g.Vendor == GpuVendor.Nvidia);
+        var amd = cards.FirstOrDefault(g => g.Vendor == GpuVendor.Amd);
 
         return (nvidia, amd) switch
         {
@@ -28,9 +31,17 @@ public static class ModeSelector
     {
         GpuMode.Nvidia when gpus.All(g => g.Vendor != GpuVendor.Nvidia) => Tr("No Nvidia graphics card was found in this PC. The Nvidia tweaks stay locked.", "In diesem PC wurde keine Nvidia-Grafikkarte gefunden. Die Nvidia-Tweaks bleiben gesperrt."),
         GpuMode.Amd when gpus.All(g => g.Vendor != GpuVendor.Amd) => Tr("No AMD graphics card was found in this PC. The AMD tweaks stay locked.", "In diesem PC wurde keine AMD-Grafikkarte gefunden. Die AMD-Tweaks bleiben gesperrt."),
-        GpuMode.Amd when gpus.All(g => g.Vendor != GpuVendor.Amd || g.Kind == GpuKind.Integrated) => Tr("This PC only has AMD graphics built into the processor, not an AMD graphics card.", "Hier steckt nur AMD-Grafik im Prozessor, keine AMD-Grafikkarte."),
+        GpuMode.Amd when gpus.All(g => g.Vendor != GpuVendor.Amd || g.Kind == GpuKind.Integrated) => Tr("This PC only has AMD graphics built into the processor, not an AMD graphics card.", "Hier steckt nur AMD-Grafik im Prozessor, keine AMD-Grafikkarte.")
+            + (IsSideGraphics(mode, gpus) ? Tr(" The three buttons leave out the AMD tweaks.", " Die drei Knöpfe lassen die AMD-Tweaks aus.") : ""),
         _ => null,
     };
+
+    /// <summary>
+    /// Der gewählte Modus zielt auf die Grafik im Prozessor, obwohl eine eigene Karte zum Spielen da ist. Die drei Knöpfe lassen
+    /// deren Treiber-Tweaks dann aus. Von Hand geht es weiter.
+    /// </summary>
+    public static bool IsSideGraphics(GpuMode mode, IReadOnlyList<GpuInfo> gpus) =>
+        Target(mode, gpus) is { Kind: GpuKind.Integrated } && gpus.Any(g => g.Kind != GpuKind.Integrated && g.State != DriverState.Disabled);
 
     /// <summary>Die Karte, auf die sich der Modus bezieht. Eigene Karten gehen vor Prozessorgrafik.</summary>
     public static GpuInfo? Target(GpuMode mode, IReadOnlyList<GpuInfo> gpus)

@@ -18,7 +18,8 @@ internal static class TitusTweaks
     {
         yield return new Tweak
         {
-            Id = "W7", Title = Tr("Turn off GameDVR", "GameDVR aus"), Category = TweakCategory.Graphics, Rating = info.IsDualCcdX3D ? Rating.NotRecommended : Rating.Optional, Effect = EffectTiming.GameRestart,
+            Id = "W7", Title = Tr("Turn off GameDVR", "GameDVR aus"), Category = TweakCategory.Graphics, Rating = info.IsDualCcdX3D ? Rating.NotRecommended : Rating.Recommended, Effect = EffectTiming.GameRestart,
+            PossibleGain = info.IsDualCcdX3D ? null : Tr("Windows no longer keeps its recording ready while you play.", "Windows hält seine Aufnahmefunktion beim Spielen nicht mehr bereit."),
             Description = Tr("Completely turns off Windows game recording.", "Schaltet die Spielaufnahme von Windows komplett ab."),
             Warning = Tr("Turns off Windows game recording completely. Game Mode stays on. Leave this unticked if you record clips with Win+G.", "Schaltet die Spielaufnahme von Windows komplett ab. Der Spielmodus bleibt an. Wer Clips mit Win+G aufnimmt, lässt das aus.")
                 + (info.IsDualCcdX3D ? Tr(" On your CPU, Windows uses the Xbox Game Bar to put games on the right cores. It is not clear whether turning this off interferes with that.", " Bei deiner CPU verteilt Windows Spiele mit Hilfe der Xbox Game Bar auf die richtigen Kerne. Ob das Abschalten dabei stört, ist nicht geklärt.") : ""),
@@ -31,7 +32,8 @@ internal static class TitusTweaks
         };
         yield return new Tweak
         {
-            Id = "W15", Title = Tr("Reduce Adobe services", "Adobe-Dienste reduzieren"), Category = TweakCategory.Performance, Rating = Rating.Optional,
+            Id = "W15", Title = Tr("Reduce Adobe services", "Adobe-Dienste reduzieren"), Category = TweakCategory.Performance, Rating = Rating.Recommended,
+            PossibleGain = Tr("Fewer programs run in the background, and no Adobe update starts in the middle of a game.", "Im Hintergrund läuft weniger, und kein Adobe-Update startet mitten im Spiel."),
             Description = Tr("Sets two Adobe update services to \"Manual\".", "Stellt zwei Adobe-Aktualisierungsdienste auf „Manuell“."),
             Warning = Tr("Adobe update services no longer start automatically. Acrobat security updates can then arrive later.", "Adobe-Aktualisierungsdienste starten nicht mehr von selbst. Sicherheitsupdates für Acrobat können dann später kommen."),
             SourceUrl = "https://www.adobe.com/devnet-docs/acrobatetk/tools/PrefRef/Windows/Updater-Win.html",
@@ -59,7 +61,8 @@ internal static class TitusTweaks
         };
         yield return new Tweak
         {
-            Id = "W27", Title = Tr("Turn off Intel remote management service (LMS)", "Intel-Fernwartungsdienst (LMS) aus"), Category = TweakCategory.Performance, Rating = Rating.Optional,
+            Id = "W27", Title = Tr("Turn off Intel remote management service (LMS)", "Intel-Fernwartungsdienst (LMS) aus"), Category = TweakCategory.Performance, Rating = Rating.Recommended,
+            PossibleGain = Tr("One less service runs in the background.", "Im Hintergrund läuft ein Dienst weniger."),
             Description = Tr("Stops and disables the Intel remote management service.", "Beendet und deaktiviert den Intel-Dienst für Fernwartung."),
             Warning = Tr("Turns off the Intel remote management service, which home users normally do not need. Do not use this on business PCs.", "Schaltet den Intel-Dienst für Fernwartung ab, den Privatnutzer normalerweise nicht brauchen. Nicht auf Firmen-PCs verwenden."),
             SourceUrl = "https://cdrdv2-public.intel.com/841935/intc-sa-00075_mitigation_guide-r1.2.pdf",

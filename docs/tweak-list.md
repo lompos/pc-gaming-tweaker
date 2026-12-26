@@ -2,19 +2,21 @@
 
 **English** | [Deutsch](de/Tweak-Liste.md)
 
-All tweaks in version 1.0.0 with rating, explanation, exact values and sources. The [README](../README.md) gives a short overview.
+All tweaks in version 1.1.0 with rating, explanation, exact values and sources. The [README](../README.md) gives a short overview.
 
 **V1** = [Fortnite Optimization Guide](https://www.youtube.com/watch?v=CjHvpGGmRp8) · **V2** = [Windows 11 For Gaming](https://www.youtube.com/watch?v=Ntkc6PeImhU) · **Own** = own research
 
 ## Ratings
 
-| Rating | Meaning | Preselected |
+| Rating | Meaning | Selected by |
 |---|---|---|
-| ✅ **Recommended** | useful, hardly any drawbacks | yes |
-| ⚠ **Optional** | matter of taste, small catch or benefit not proven | no |
-| ⛔ **Not recommended** | clear drawback or no effect | no |
+| ✅ **Recommended** | useful, or could improve performance | all three buttons |
+| ⚠ **Optional** | matter of taste or for a special purpose, no gain in games expected | "Recommended + Optional" and "All" |
+| ⛔ **Not recommended** | clear drawback or no effect | only "All" |
 
-🔒 lowers security · 🎮 may affect anti-cheat · 🧪 not yet tested on real hardware or for its effect, marked "untested" in the program and never preselected
+Whatever carries 🎮 is selected only by "All", regardless of its rating.
+
+🔒 lowers security · 🎮 may affect anti-cheat · 🧪 not yet tested on real hardware or for its effect, marked "untested" in the program and not ticked when it opens
 
 The texts in quotation marks are shown in the program.
 
@@ -40,24 +42,29 @@ The texts in quotation marks are shown in the program.
 | B5 | Turn off Energy-Efficient Ethernet, for Intel I225/I226 🧪 | Own | "The network adapter no longer goes to sleep during short pauses. The connection drops briefly while the setting is changed." |
 | B6 | Reset old timer tweaks | Own | "Removes remnants of earlier tweaks that, according to Microsoft, were intended only for troubleshooting." (only if any are found) |
 
+These tweaks are recommended because they could improve performance. That is plausible in theory, but not proven. The program names the reason too:
+
+| ID | Tweak | Source | Text in the program |
+|---|---|---|---|
+| A6 | "Ultimate Performance" power plan, desktop | V1 11:52, V2 4:22 | "Keeps the CPU closer to its maximum clock speed. Small tests usually show no difference or only a small difference, with smoother frame pacing in a few cases. Uses more power." **Why:** "The CPU does not have to raise its clock speed first when a game suddenly needs power." |
+| A7 | Reduce visual effects | V1 16:50, V2 12:25 | "Cosmetic only: The desktop feels faster. Higher FPS are not proven, but a small effect is possible on weak hardware." **Why:** "Windows has fewer effects to draw." |
+| A8 | Turn off transparency and animations | V2 11:04 | same as A7 **Why:** "Windows has fewer effects to draw." |
+| A11 | Turn off Dynamic Lighting | V2 10:43 | "Windows no longer controls your RGB lighting. May prevent conflicts with RGB software. Higher FPS are not proven." **Why:** "Windows no longer has to control the lighting in the background." |
+| A18 | Games priority "High" | V1 17:47, V2 13:25 | "Only affects programs that register with Windows for this. In a study with Fortnite, Apex, and CS:GO, none of the games did this. As far as known today, it does no harm." **Why:** "Games that register with this service get CPU time sooner." |
+| A19 | Win32PrioritySeparation 26 | V1 18:32, V2 13:50 | "According to Microsoft's description, the value 26 (hexadecimal) means the same as the Windows default. So it gives you nothing beyond the normal state." **Why:** "If an earlier tweak changed the value, the game in the foreground gets its usual priority back." |
+| A20 | Turn off network throttling | V1 19:23, V2 14:38 | "Lifts a throttle that only starts at around 10,000 packets per second and only during audio or video playback. A better ping is not proven. The video also recommends testing it separately." **Why:** "Network packets are no longer held back when music or a video plays alongside the game." |
+| A21 | SystemResponsiveness 10 | V1 20:11, V2 15:24 | "Reserves 10% instead of 20% of CPU time for background tasks. Only affects programs that use the Multimedia Class Scheduler service. Barely noticeable, but safe." **Why:** "Leaves more CPU time for games that use this service." |
+| B5 | Turn off Energy-Efficient Ethernet, for all other adapters 🧪 | Own | "Helps if your cable connection stutters or drops. If it runs stably, no difference is expected. A better ping is not proven." Greyed out if the driver does not offer the setting **Why:** "The network adapter does not have to wake up first, which can avoid short delays." |
+
 ### ⚠ Optional
 
 | ID | Tweak | Source | Text in the program |
 |---|---|---|---|
-| A6 | "Ultimate Performance" power plan, desktop | V1 11:52, V2 4:22 | "Keeps the CPU closer to its maximum clock speed. Small tests usually show no difference or only a small difference, with smoother frame pacing in a few cases. Uses more power." |
-| A7 | Reduce visual effects | V1 16:50, V2 12:25 | "Cosmetic only: The desktop feels faster. Higher FPS are not proven, but a small effect is possible on weak hardware." |
-| A8 | Turn off transparency and animations | V2 11:04 | same as A7 |
 | A10 | Turn off Bluetooth 🧪 | V2 10:28 | "Bluetooth mice, keyboards, controllers and headsets stop working. May reduce interference when you play over 2.4 GHz Wi-Fi. Higher FPS are not proven." |
-| A11 | Turn off Dynamic Lighting | V2 10:43 | "Windows no longer controls your RGB lighting. May prevent conflicts with RGB software. Higher FPS are not proven." |
 | A12 | Turn off "Share across devices" 🧪 | V2 10:51 | "Apps no longer share anything with your other devices. Good for privacy, but higher FPS are not proven." |
 | A15a | Turn off cloud search, search history and search highlights 🧪 | V2 11:46 | "Good for privacy, no proven effect on FPS." |
 | A15b | Turn on enhanced file search (only opens the setting) | V2 11:46 | "Searches the entire PC. It does not help with gaming and initially uses processing time; according to Microsoft, it pauses under high load. Windows does not let apps reliably change this, so only the setting opens." |
 | A16d | Turn off restart notifications 🧪 | V2 12:00 | "You are more likely to miss that an update still needs a restart." |
-| A18 | Games priority "High" | V1 17:47, V2 13:25 | "Only affects programs that register with Windows for this. In a study with Fortnite, Apex, and CS:GO, none of the games did this. As far as known today, it does no harm." |
-| A19 | Win32PrioritySeparation 26 | V1 18:32, V2 13:50 | "According to Microsoft's description, the value 26 (hexadecimal) means the same as the Windows default. So it gives you nothing beyond the normal state." |
-| A20 | Turn off network throttling | V1 19:23, V2 14:38 | "Lifts a throttle that only starts at around 10,000 packets per second and only during audio or video playback. A better ping is not proven. The video also recommends testing it separately." |
-| A21 | SystemResponsiveness 10 | V1 20:11, V2 15:24 | "Reserves 10% instead of 20% of CPU time for background tasks. Only affects programs that use the Multimedia Class Scheduler service. Barely noticeable, but safe." |
-| B5 | Turn off Energy-Efficient Ethernet, for all other adapters 🧪 | Own | "Helps if your cable connection stutters or drops. If it runs stably, no difference is expected. A better ping is not proven." Greyed out if the driver does not offer the setting |
 
 ### ⛔ Not recommended
 
@@ -68,7 +75,7 @@ The texts in quotation marks are shown in the program.
 | A6 | "Ultimate Performance" on Ryzen X3D with two chiplets (e.g. 7950X3D, 9950X3D) | V1, V2 | "The 'Balanced' plan is recommended for this CPU. According to user reports, games otherwise tend to end up on cores without 3D cache." |
 | A16a | Turn off updates for other Microsoft products 🧪 | V2 12:00 | "Windows Update then no longer includes updates for Office and other Microsoft programs. It does not help with games." |
 
-**A13 Startup** (V2 10:59): ⚠ a separate list of your startup programs to choose from, nothing ticked in advance. "Select all" leaves them out. The choice is saved the same way Task Manager does it.
+**A13 Startup** (V2 10:59): ⚠ a separate list of your startup programs to choose from, nothing ticked in advance. "Recommended" leaves them out, the other two buttons include them. Known anti-cheat programs carry 🎮 and are selected only by "All". The choice is saved the same way Task Manager does it.
 
 **A1 Restore point** (V1 8:21, V2 0:33): built into the program, once before every run.
 
@@ -80,11 +87,11 @@ These tweaks appeared in the videos and are missing in Tech Tool 26.12.13. Some 
 
 | ID | Tweak | Rating | Text in the program | Difference from the original |
 |---|---|---|---|---|
-| W7 | Turn off GameDVR | ⚠ | "Turns off Windows game recording completely. Game Mode stays on. Leave this unticked if you record clips with Win+G." | without three undocumented fullscreen values |
-| W15 | Reduce Adobe services | ⚠ | "Adobe update services no longer start automatically. Acrobat security updates can then arrive later." | only two services set to "Manual". The original renames an Adobe program file and can damage Creative Cloud |
+| W7 | Turn off GameDVR | ✅ | "Turns off Windows game recording completely. Game Mode stays on. Leave this unticked if you record clips with Win+G." **Why:** "Windows no longer keeps its recording ready while you play." | without three undocumented fullscreen values |
+| W15 | Reduce Adobe services | ✅ | "Adobe update services no longer start automatically. Acrobat security updates can then arrive later." **Why:** "Fewer programs run in the background, and no Adobe update starts in the middle of a game." | only two services set to "Manual". The original renames an Adobe program file and can damage Creative Cloud |
 | W19 | Terminal starts with PowerShell 7 | ⚠ | "Just a matter of convenience, with no effect on games." | only if PowerShell 7 is installed, otherwise greyed out |
 | W20 | Block Edge 🧪 | ⛔ | "Only blocks starting Edge through File Explorer. Edge remains installed and can still be started by other programs. In the EU you can simply uninstall Edge instead." | blocked only for your user, the way Microsoft intends |
-| W27 | Turn off Intel remote management service (LMS) 🧪 | ⚠ | "Turns off the Intel remote management service, which home users normally do not need. Do not use this on business PCs." | the service is only disabled. The original deletes the service and its files for good |
+| W27 | Turn off Intel remote management service (LMS) 🧪 | ✅ | "Turns off the Intel remote management service, which home users normally do not need. Do not use this on business PCs." **Why:** "One less service runs in the background." | the service is only disabled. The original deletes the service and its files for good |
 | W35 | Hibernation as default, laptops only (V1 11:24, V2 3:26) 🧪 | ⚠ | "Can save battery while the laptop is closed. Turns on hibernation and changes the times: display off after 1 minute on battery and 10 minutes on AC power, sleep after 60 minutes. It does not increase FPS." | undoing restores your previous times instead of a fixed 15 minutes |
 
 All other Tech Tool tweaks from the videos can be chosen directly in the tool, using the button.
@@ -96,26 +103,26 @@ All other Tech Tool tweaks from the videos can be chosen directly in the tool, u
 | ID | Tweak | Rating | Source | Text in the program |
 |---|---|---|---|---|
 | N3 | Turn off V-Sync | ✅ | V1 14:16, V2 6:44 | "Less input lag, but the image can tear (tearing). If you use G-SYNC, NVIDIA recommends leaving V-Sync on in the driver." |
-| N5 | Low Latency Mode, **choice:** "On" (✅) or "Ultra" (⚠) | ✅ | V1 14:31, V2 7:15 | "Keeps at most one frame in the queue and can reduce input lag, especially in DirectX 11 games. With NVIDIA Reflex in the game, it probably adds nothing." For Ultra: "Can reduce input lag further, but according to the video it costs FPS. It can only be set if your driver allows programs to do so. Otherwise set it in the NVIDIA Control Panel." |
+| N5 | Low Latency Mode 🎮, **choice:** "On" (✅) or "Ultra" (⚠) | ✅ | V1 14:31, V2 7:15 | "Keeps at most one frame in the queue and can reduce input lag, especially in DirectX 11 games. With NVIDIA Reflex in the game, it probably adds nothing." "The anti-cheat BattlEye advises turning this mode off, because other programs can be closed by mistake while you play." For Ultra: "Can reduce input lag further, but according to the video it costs FPS. It can only be set if your driver allows programs to do so. Otherwise set it in the NVIDIA Control Panel." |
 | N7 | Texture filtering quality: "High performance" | ✅ | V1 15:32, V2 8:18 | "Filters textures more coarsely to reduce the load. The gain is usually small, and textures can look slightly blurrier." |
-| N1 | Choose the OpenGL graphics card | ⚠ | V1 13:28, V2 6:04 | "If you have only one graphics card, no difference is expected. This can help if you have multiple cards." |
+| N1 | Choose the OpenGL graphics card, with several Nvidia cards ⚠ because you have to choose the right one | ✅ | V1 13:28, V2 6:04 | "If you have only one graphics card, no difference is expected. This can help if you have multiple cards." **Why:** "OpenGL games are sure to run on the Nvidia card and not on slower processor graphics." |
 | N4 | Turn off antialiasing gamma correction | ⚠ | V1 14:23, V2 6:58 | "Only changes how smoothed edges look. According to the video it neither costs nor gains FPS." |
-| N6 | Power management: "Prefer maximum performance" | ⚠ | V1 15:12, V2 7:52 | "Keeps the graphics clock high. A 2019 test found almost no FPS gain, but 33 to 42 watts more power use at idle. The video reports smoother frame pacing." On laptops ⛔: "Not recommended on laptops: higher power use and more heat. The video also advises against this." |
-| N8 | Turn on anisotropic sample optimization | ⚠ | V1 15:32, V2 8:33 | "A measurable FPS gain is not proven. With texture filtering quality set to 'High performance', the driver probably enables it anyway." |
+| N6 | Power management: "Prefer maximum performance" | ✅ | V1 15:12, V2 7:52 | "Keeps the graphics clock high. A 2019 test found almost no FPS gain, but 33 to 42 watts more power use at idle. The video reports smoother frame pacing." On laptops ⛔: "Not recommended on laptops: higher power use and more heat. The video also advises against this." **Why:** "The clock speed does not drop in calm scenes and is there at once when things get busy." |
+| N8 | Turn on anisotropic sample optimization | ✅ | V1 15:32, V2 8:33 | "A measurable FPS gain is not proven. With texture filtering quality set to 'High performance', the driver probably enables it anyway." **Why:** "The graphics card does less work when filtering textures." |
 
 All Nvidia tweaks are marked 🧪: on a real card, only reading values and setting V-Sync have been tried so far.
 
 ## 4. AMD only
 
-All AMD tweaks also carry the note "Not tested on real AMD hardware." That is why **nothing is preselected** here until someone has checked it.
+All AMD tweaks also carry the note "Not tested on real AMD hardware." That is why **nothing is ticked when the program opens** until someone has checked it. The three buttons do select them.
 
 | ID | Tweak | Rating | Source | Text in the program |
 |---|---|---|---|---|
 | B9 | Turn on Radeon Anti-Lag 🎮 | ⚠ | Own | "Reduces input lag when the graphics card is the bottleneck. Turns off Radeon Chill automatically. Only standard Radeon Anti-Lag is set, not the earlier Anti-Lag+, which led to bans in Counter-Strike 2 in 2023." |
-| R1 | Turn off AMD Software overlay, ads and animations | ⚠ | V1 16:02, V2 8:59 | "Less disruptive while you play. An FPS gain is not proven." |
+| R1 | Turn off AMD Software overlay, ads and animations | ✅ | V1 16:02, V2 8:59 | "Less disruptive while you play. An FPS gain is not proven." **Why:** "No overlay is drawn over the game, and less runs in the background." |
 | R2 | Turn off AMD keyboard shortcuts | ⚠ | V1 16:12, V2 9:06 | "Prevents pressing shortcuts by accident. Alt+R and the like no longer work." |
-| R3 | Texture filtering quality: "Performance" | ⚠ | V1 16:19, V2 9:15 | "Filters textures more coarsely to reduce the load. The gain is probably small; AMD says 'Standard' is the best compromise." |
-| R5 | Turn off tessellation | ⚠ | V1 16:42, V2 9:39 | "Removes additional geometry details. In an older game, this gave up to 26% more FPS on older cards. Surfaces can look flatter, and there are no measurements for new games." |
+| R3 | Texture filtering quality: "Performance" | ✅ | V1 16:19, V2 9:15 | "Filters textures more coarsely to reduce the load. The gain is probably small; AMD says 'Standard' is the best compromise." **Why:** "The graphics card does less work when filtering textures." |
+| R5 | Turn off tessellation | ✅ | V1 16:42, V2 9:39 | "Removes additional geometry details. In an older game, this gave up to 26% more FPS on older cards. Surfaces can look flatter, and there are no measurements for new games." **Why:** "The graphics card has fewer geometry details to calculate." |
 
 For R1 to R3 the program can only check whether the value is saved, not whether the driver uses it. The result says so.
 
@@ -207,7 +214,7 @@ Old backups can still be undone.
 - **Registry tweaks:** [Multimedia Class Scheduler service](https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service), [Study on games](https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINSERVICES), [Time slices](https://learn.microsoft.com/en-us/archive/blogs/embedded/master-your-quantum), [Network throttling](https://learn.microsoft.com/en-us/archive/blogs/markrussinovich/vista-multimedia-playback-and-network-throughput)
 - **Power plan:** [XDA](https://www.xda-developers.com/this-hidden-windows-11-power-plan-improved-my-games-performance/), [XDA on X3D](https://www.xda-developers.com/your-high-performance-power-plan-might-be-hurting-your-cpus-gaming-performance)
 - **BIOS:** [SMT 9700X](https://techpowerup.com/review/amd-ryzen-9-9700x-performance-smt-disabled/), [SMT 9950X3D](https://redgamingtech.com/?p=17011), [Resizable BAR](https://www.club386.com/resizable-bar-on-or-off/)
-- **Nvidia:** [Setting IDs](https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h), [Shader cache](https://nvidia.custhelp.com/app/answers/detail/a_id/5735/), [Latency](https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide), [Low Latency](https://www.nvidia.com/en-us/geforce/news/gamescom-2019-game-ready-driver/), [Power mode](https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/)
+- **Nvidia:** [Setting IDs](https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h), [Shader cache](https://nvidia.custhelp.com/app/answers/detail/a_id/5735/), [Latency](https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide), [Low Latency](https://www.nvidia.com/en-us/geforce/news/gamescom-2019-game-ready-driver/), [Low Latency and BattlEye](https://www.battleye.com/support/faq/), [Power mode](https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/)
 - **AMD:** [Graphics settings](https://www.amd.com/en/resources/support-articles/faqs/DH3-012.html), [Anti-Lag](https://www.amd.com/en/products/software/adrenalin/radeon-software-anti-lag.html), [ADLX](https://github.com/GPUOpen-LibrariesAndSDKs/ADLX)
 - **Single items:** [A10 Bluetooth, Intel](https://www.intel.com/content/www/us/en/support/articles/000005821/network-and-i-o/wireless.html), [A11 lighting](https://support.microsoft.com/windows/hardware/input-devices/control-dynamic-lighting-devices-in-windows), [B5 Intel I226](https://www.intel.com/content/www/us/en/support/articles/000093989/ethernet-products.html), [B6 timers](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set), [B7 mouse stutter](https://www.windowslatest.com/2026/10/14/microsoft-admits-a-windows-11-bug-is-causing-stutter-in-games-and-its-not-your-mouse-or-drivers-fault/), [B8 game filters](https://www.tomshardware.com/pc-components/gpus/we-tested-nvidia-app-performance-problems-games-run-up-to-15-percent-slower-with-the-app), [W15 Adobe](https://www.adobe.com/devnet-docs/acrobatetk/tools/PrefRef/Windows/Updater-Win.html), [W20 Edge](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-shellcommandpromptregedittools), [W27 Intel LMS](https://cdrdv2-public.intel.com/841935/intc-sa-00075_mitigation_guide-r1.2.pdf)
 - **Chris Titus Tool:** [Old definitions](https://github.com/ChrisTitusTech/winutil/blob/25.12.01/config/tweaks.json), [current version](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/tweaks.json)

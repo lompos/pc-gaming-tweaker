@@ -160,7 +160,8 @@ public partial class App : Application
         Version = typeof(App).Assembly.GetName().Version?.ToString(3),
         System = pc.Info.BuildText, pc.Info.IsLaptop, pc.Info.CpuName, Mode = vm.Mode?.ToString(), vm.Notice,
         Gpus = pc.Gpus.Select(g => new { g.Name, State = g.StateText, Kind = g.Kind.ToString() }),
-        Tweaks = vm.Rows.Select(r => new { r.Tweak.Id, r.Title, State = r.StateText, r.StateHelp, r.IsAvailable, r.IsChecked }),
+        Tweaks = vm.Rows.Select(r => new { r.Tweak.Id, r.Title, State = r.StateText, r.StateHelp, Rating = r.Rating.ToString(), Scope = r.Tweak.Scope.ToString(), r.IsAntiCheat, r.IsAvailable, r.IsChecked }),
+        Presets = vm.Presets.Select(p => new { Name = p.Preset.ToString(), p.Count }),
         Hints = vm.Hints.Select(h => new { h.Id, h.Status }),
     }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
 }

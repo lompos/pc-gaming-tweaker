@@ -51,10 +51,11 @@ public sealed class CatalogTests : IDisposable
         var all = Catalog().Concat(TweakCatalog.Build(_sys, Info(), GpuMode.Nvidia, cards)).Concat(TweakCatalog.Build(_sys, Info(), GpuMode.Amd, cards));
         foreach (var t in all.Where(t => t.Id != "A9b"))
         {
-            var text = t.Rating == Rating.Recommended ? t.Description : t.Warning;
+            var text = t.Warning ?? t.Description;
             Assert.False(string.IsNullOrWhiteSpace(text), t.Id);
             // Zusätze wie "Das Netz ist dabei kurz weg." sind erlaubt, deshalb zählt der erste Satz.
             Assert.True(list.Contains(Normalize(Regex.Split(text!, @"(?<=\.) ")[0])), $"{t.Id}: Text steht nicht so in der Liste.");
+            if (t.PossibleGain is { } gain) Assert.True(list.Contains(Normalize(gain)), $"{t.Id}: Der Grund für die Empfehlung fehlt in der Liste.");
         }
         static string Normalize(string s) => Regex.Replace(s, "[„“”‚‘\"']", "");
     }
@@ -155,7 +156,7 @@ public sealed class CatalogTests : IDisposable
     [Fact]
     public void PowerPlan_IsDiscouragedOnLaptopAndDualCcdX3D()
     {
-        Assert.Equal(Rating.Optional, Get("A6").Rating);
+        Assert.Equal(Rating.Recommended, Get("A6").Rating);
         Assert.Contains("laptops", Get("A6", Info(laptop: true)).Warning);
         Assert.Equal(Rating.NotRecommended, Get("A6", Info(laptop: true)).Rating);
         Assert.Contains("3D cache", Get("A6", Info(cpu: "AMD Ryzen 9 9950X3D 16-Core Processor")).Warning);

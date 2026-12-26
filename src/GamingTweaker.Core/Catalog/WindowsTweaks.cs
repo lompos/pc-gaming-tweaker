@@ -73,7 +73,8 @@ internal static class WindowsTweaks
         };
         yield return new Tweak
         {
-            Id = "A11", Title = Tr("Turn off Dynamic Lighting", "Dynamische Beleuchtung aus"), Category = TweakCategory.Windows, Rating = Rating.Optional,
+            Id = "A11", Title = Tr("Turn off Dynamic Lighting", "Dynamische Beleuchtung aus"), Category = TweakCategory.Windows, Rating = Rating.Recommended,
+            PossibleGain = Tr("Windows no longer has to control the lighting in the background.", "Windows muss die Beleuchtung nicht mehr im Hintergrund steuern."),
             Description = Tr("Windows no longer controls your RGB lighting.", "Windows steuert deine RGB-Beleuchtung nicht mehr."),
             Warning = Tr("Windows no longer controls your RGB lighting. May prevent conflicts with RGB software. Higher FPS are not proven.", "Windows steuert deine RGB-Beleuchtung nicht mehr. Kann Konflikte mit RGB-Software vermeiden, mehr FPS sind nicht belegt."),
             SourceUrl = "https://support.microsoft.com/windows/hardware/input-devices/control-dynamic-lighting-devices-in-windows",

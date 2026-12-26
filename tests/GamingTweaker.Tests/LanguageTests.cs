@@ -56,7 +56,7 @@ public sealed partial class LanguageTests : IDisposable
     {
         Assert.Equal(Language.English, Translation.Current);
         // Der Lizenztext ist in beiden Sprachen englisch. Geprüft werden nur die eigenen Zeilen darin: Einleitung und Überschriften.
-        var notices = new AboutOverlay("1.0.0", null!, null!).Licences.ReplaceLineEndings("\n").Split('\n');
+        var notices = new AboutOverlay("1.1.0", null!, null!).Licences.ReplaceLineEndings("\n").Split('\n');
         var own = notices.Take(3).Concat(notices.Where((_, i) => i > 0 && notices[i - 1].StartsWith("=====", StringComparison.Ordinal))).Select(l => (Where: "Licences", Text: l));
         var german = Texts().Concat(own).Where(t => German().IsMatch(t.Text)).Select(t => $"{t.Where}: {t.Text}").ToList();
         Assert.True(german.Count == 0, string.Join("\n", german));

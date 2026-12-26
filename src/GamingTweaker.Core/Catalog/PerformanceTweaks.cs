@@ -53,7 +53,7 @@ internal static class PerformanceTweaks
         {
             { IsLaptop: true } => (Rating.NotRecommended, Tr("Not recommended for laptops: more heat, fan noise, and battery use. Some laptops do not offer the plan at all.", "Für Laptops nicht empfohlen: mehr Wärme, Lüfterlärm und Akkuverbrauch. Manche Laptops bieten den Plan gar nicht an.")),
             { IsDualCcdX3D: true } => (Rating.NotRecommended, Tr("The \"Balanced\" plan is recommended for this CPU. According to user reports, games otherwise tend to end up on cores without 3D cache.", "Für diese CPU wird „Ausbalanciert“ empfohlen. Laut Nutzerberichten landen Spiele sonst eher auf den Kernen ohne 3D-Cache.")),
-            _ => (Rating.Optional, Tr("Keeps the CPU closer to its maximum clock speed. Small tests usually show no difference or only a small difference, with smoother frame pacing in a few cases. Uses more power.", "Hält die CPU näher am Höchsttakt. Kleine Tests zeigen meist keinen oder nur geringen Unterschied, vereinzelt gleichmäßigere Bilder. Verbraucht mehr Strom.")),
+            _ => (Rating.Recommended, Tr("Keeps the CPU closer to its maximum clock speed. Small tests usually show no difference or only a small difference, with smoother frame pacing in a few cases. Uses more power.", "Hält die CPU näher am Höchsttakt. Kleine Tests zeigen meist keinen oder nur geringen Unterschied, vereinzelt gleichmäßigere Bilder. Verbraucht mehr Strom.")),
         };
         yield return new Tweak
         {
@@ -61,13 +61,15 @@ internal static class PerformanceTweaks
             Description = Tr("Enables the hidden high-performance power plan in Windows.", "Aktiviert den versteckten Hochleistungsplan von Windows."), Warning = planWarning,
             SourceUrl = info.IsDualCcdX3D ? "https://www.xda-developers.com/your-high-performance-power-plan-might-be-hurting-your-cpus-gaming-performance"
                 : "https://www.xda-developers.com/this-hidden-windows-11-power-plan-improved-my-games-performance/",
+            PossibleGain = planRating == Rating.Recommended ? Tr("The CPU does not have to raise its clock speed first when a game suddenly needs power.", "Die CPU muss nicht erst hochtakten, wenn ein Spiel plötzlich Leistung braucht.") : null,
             Actions = [new UltimatePowerPlanAction()],
         };
 
         var optics = Tr("Cosmetic only: The desktop feels faster. Higher FPS are not proven, but a small effect is possible on weak hardware.", "Reine Optik: Der Desktop wirkt flotter. Mehr FPS sind nicht belegt, auf schwacher Hardware ist ein kleiner Effekt möglich.");
+        var lessToDraw = Tr("Windows has fewer effects to draw.", "Windows muss weniger Effekte zeichnen.");
         yield return new Tweak
         {
-            Id = "A7", Title = Tr("Reduce visual effects", "Visuelle Effekte reduzieren"), Category = TweakCategory.Performance, Rating = Rating.Optional, Effect = EffectTiming.SignOut,
+            Id = "A7", Title = Tr("Reduce visual effects", "Visuelle Effekte reduzieren"), Category = TweakCategory.Performance, Rating = Rating.Recommended, Effect = EffectTiming.SignOut, PossibleGain = lessToDraw,
             Description = Tr("Turns off effects. Thumbnails, window contents while dragging, and font smoothing remain unchanged.", "Schaltet Effekte ab. Miniaturansichten, Fensterinhalt beim Ziehen und Schriftglättung bleiben, wie sie sind."), Warning = optics,
             NotApplicableReason = NeedsSameAccount,
             Actions =
@@ -81,14 +83,15 @@ internal static class PerformanceTweaks
         };
         yield return new Tweak
         {
-            Id = "A8", Title = Tr("Turn off transparency and animations", "Transparenz und Animationen aus"), Category = TweakCategory.Performance, Rating = Rating.Optional,
+            Id = "A8", Title = Tr("Turn off transparency and animations", "Transparenz und Animationen aus"), Category = TweakCategory.Performance, Rating = Rating.Recommended, PossibleGain = lessToDraw,
             Description = Tr("Windows and the taskbar become opaque, and transitions are removed.", "Fenster und Taskleiste werden undurchsichtig, Übergänge entfallen."), Warning = optics, SourceUrl = "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common",
             NotApplicableReason = NeedsSameAccount,
             Actions = [User($@"{CV}\Themes\Personalize", "EnableTransparency", 0, absent: 1), new UiEffectAction(UiEffect.ClientAreaAnimation, false)],
         };
         yield return new Tweak
         {
-            Id = "A18", Title = Tr("Games priority \"High\"", "Games-Priorität „High“"), Category = TweakCategory.Performance, Rating = Rating.Optional, Effect = EffectTiming.Restart,
+            Id = "A18", Title = Tr("Games priority \"High\"", "Games-Priorität „High“"), Category = TweakCategory.Performance, Rating = Rating.Recommended, Effect = EffectTiming.Restart,
+            PossibleGain = Tr("Games that register with this service get CPU time sooner.", "Spiele, die sich bei diesem Dienst anmelden, bekommen eher Rechenzeit."),
             Description = Tr("Sets the Scheduling Category for games in the Multimedia Class Scheduler service.", "Setzt die Scheduling Category für Spiele im Multimedia-Dienst."),
             Warning = Tr("Only affects programs that register with Windows for this. In a study with Fortnite, Apex, and CS:GO, none of the games did this. As far as known today, it does no harm.", "Wirkt nur auf Programme, die sich bei Windows dafür anmelden. In einer Untersuchung mit Fortnite, Apex und CS:GO tat das kein Spiel. Schadet nach heutigem Stand nicht."),
             SourceUrl = MmcssStudy,
@@ -97,7 +100,8 @@ internal static class PerformanceTweaks
 
         yield return new Tweak
         {
-            Id = "A19", Title = "Win32PrioritySeparation 26", Category = TweakCategory.Performance, Rating = Rating.Optional,
+            Id = "A19", Title = "Win32PrioritySeparation 26", Category = TweakCategory.Performance, Rating = Rating.Recommended,
+            PossibleGain = Tr("If an earlier tweak changed the value, the game in the foreground gets its usual priority back.", "Hat ein früherer Tweak den Wert verstellt, bekommt das Spiel im Vordergrund seinen üblichen Vorrang zurück."),
             Description = Tr("Gives the foreground game the usual priority. This also reverts different values left by earlier tweaks.", "Gibt dem Spiel im Vordergrund den üblichen Vorrang. Macht damit abweichende Werte aus früheren Tweaks rückgängig."),
             Warning = Tr("According to Microsoft's description, the value 26 (hexadecimal) means the same as the Windows default. So it gives you nothing beyond the normal state.", "Der Wert 26 (hexadezimal) bedeutet nach Microsofts Beschreibung dasselbe wie der Standard von Windows. Mehr als den Normalzustand bringt er also nicht."),
             SourceUrl = "https://learn.microsoft.com/en-us/archive/blogs/embedded/master-your-quantum",
@@ -105,7 +109,8 @@ internal static class PerformanceTweaks
         };
         yield return new Tweak
         {
-            Id = "A20", Title = Tr("Turn off network throttling", "Netzwerkdrosselung aus"), Category = TweakCategory.Network, Rating = Rating.Optional, Effect = EffectTiming.Restart,
+            Id = "A20", Title = Tr("Turn off network throttling", "Netzwerkdrosselung aus"), Category = TweakCategory.Network, Rating = Rating.Recommended, Effect = EffectTiming.Restart,
+            PossibleGain = Tr("Network packets are no longer held back when music or a video plays alongside the game.", "Netzwerkpakete werden nicht mehr gebremst, wenn neben dem Spiel Musik oder ein Video läuft."),
             Description = Tr("Removes the packet throttle during audio or video playback.", "Hebt die Paketbremse bei laufender Audio- oder Videowiedergabe auf."),
             Warning = Tr("Lifts a throttle that only starts at around 10,000 packets per second and only during audio or video playback. A better ping is not proven. The video also recommends testing it separately.", "Hebt eine Bremse auf, die erst ab rund 10.000 Paketen pro Sekunde und nur bei laufender Audio- oder Videowiedergabe greift. Ein besserer Ping ist nicht belegt. Auch das Video rät, es einzeln zu testen."),
             SourceUrl = "https://learn.microsoft.com/en-us/archive/blogs/markrussinovich/vista-multimedia-playback-and-network-throughput",
@@ -113,7 +118,8 @@ internal static class PerformanceTweaks
         };
         yield return new Tweak
         {
-            Id = "A21", Title = "SystemResponsiveness 10", Category = TweakCategory.Performance, Rating = Rating.Optional, Effect = EffectTiming.Restart,
+            Id = "A21", Title = "SystemResponsiveness 10", Category = TweakCategory.Performance, Rating = Rating.Recommended, Effect = EffectTiming.Restart,
+            PossibleGain = Tr("Leaves more CPU time for games that use this service.", "Lässt mehr Rechenzeit für Spiele übrig, die diesen Dienst nutzen."),
             Description = Tr("Reserves less CPU time for background tasks.", "Reserviert weniger CPU-Zeit für Hintergrundaufgaben."),
             Warning = Tr("Reserves 10% instead of 20% of CPU time for background tasks. Only affects programs that use the Multimedia Class Scheduler service. Barely noticeable, but safe.", "Reserviert 10 statt 20 % CPU-Zeit für Hintergrundaufgaben. Betrifft nur Programme, die den Multimedia-Dienst nutzen. Kaum spürbar, aber unbedenklich."),
             SourceUrl = "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
@@ -140,7 +146,8 @@ internal static class PerformanceTweaks
         var driverHint = cards.Any(HasKnownProblem) ? Tr(" It works with the driver from Intel.", " Mit dem Treiber von Intel geht es.") : "";
         yield return new Tweak
         {
-            Id = "B5", Title = Tr("Turn off Energy-Efficient Ethernet", "Energiesparendes Ethernet aus"), Category = TweakCategory.Network, Rating = knownProblem ? Rating.Recommended : Rating.Optional,
+            Id = "B5", Title = Tr("Turn off Energy-Efficient Ethernet", "Energiesparendes Ethernet aus"), Category = TweakCategory.Network, Rating = Rating.Recommended,
+            PossibleGain = knownProblem ? null : Tr("The network adapter does not have to wake up first, which can avoid short delays.", "Die Netzwerkkarte muss nicht erst aufwachen. Das kann kurze Verzögerungen vermeiden."),
             Description = Tr("The network adapter no longer goes to sleep during short pauses. The connection drops briefly while the setting is changed.", "Die Netzwerkkarte schläft in kurzen Pausen nicht mehr ein. Das Netz ist beim Umstellen kurz weg.") + (able.Count > 0 ? Tr($" Found: {names}.", $" Gefunden: {names}.") : ""),
             Warning = knownProblem ? null : Tr("Helps if your cable connection stutters or drops. If it runs stably, no difference is expected. A better ping is not proven.", "Hilft, wenn deine Kabelverbindung stockt oder abbricht. Läuft sie stabil, ist kein Unterschied zu erwarten. Ein besserer Ping ist nicht belegt."),
             SourceUrl = "https://www.intel.com/content/www/us/en/support/articles/000093989/ethernet-products.html",

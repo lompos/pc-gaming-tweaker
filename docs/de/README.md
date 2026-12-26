@@ -22,7 +22,7 @@ Ein Programm für Windows 11 mit geprüften Einstellungen für Spiele. Es erkenn
 2. Die Abfrage nach Adminrechten bestätigen. Ohne diese Rechte öffnet sich auf Wunsch der Testmodus.
 3. Oben rechts auf **DE** klicken, wenn du das Programm auf Deutsch willst. Ab Werk ist es englisch. Es merkt sich deine Wahl.
 4. Oben prüfen, ob deine Grafikkarte stimmt. Der Modus lässt sich umschalten.
-5. Tweaks auswählen. Vorausgewählt ist nur, was empfohlen und getestet ist. Das Symbol rechts erklärt den Grund, beim Darüberfahren oder per Klick.
+5. Tweaks auswählen, einzeln oder mit einem der [drei Knöpfe](#die-drei-knöpfe). Beim Öffnen ist nur angehakt, was empfohlen und getestet ist. Das Symbol rechts erklärt den Grund, beim Darüberfahren oder per Klick.
 6. Rechts steht der heutige Zustand:
    - **bereits gesetzt**: egal ob vom Programm, von Hand oder von anderer Software
    - **ab Werk schon so**: nichts gespeichert, aber der Standard passt schon
@@ -32,6 +32,20 @@ Ein Programm für Windows 11 mit geprüften Einstellungen für Spiele. Es erkenn
 7. **Starten** drücken. Am Ende siehst du, was geklappt hat, was schon gesetzt war und was einen Neustart braucht.
 
 Nur umsehen: Starte die Datei mit `--test-mode`. Dann wird nichts geändert.
+
+### Die drei Knöpfe
+
+| Knopf | Wählt aus |
+|---|---|
+| **Empfohlen** | alle empfohlenen Tweaks |
+| **Empfohlen + Optional** | dazu alle optionalen Tweaks und deine Autostart-Programme |
+| **Alle** | jeden Tweak, der auf diesem PC möglich ist, auch die nicht empfohlenen |
+
+- Die Knöpfe wählen nur aus. Angewendet wird erst, wenn du **Starten** drückst.
+- Jeder Klick ersetzt die vorherige Auswahl. Danach kannst du einzelne Tweaks weiter an- und abwählen.
+- Ausgewählt wird nur, was zu deiner Grafikkarte und deinem PC passt.
+- **Anti-Cheat:** Tweaks, die Anti-Cheat betreffen können, wählt nur **Alle** aus, und dann mit deutlicher Warnung.
+- Als „ungetestet“ markierte Tweaks werden mit ausgewählt. Wie viele das sind, sagt dir das Programm vor dem Start.
 
 ### Windows warnt beim ersten Start
 
@@ -51,7 +65,9 @@ Das Programm hat kein gekauftes Zertifikat. Deshalb kennt Windows den Herausgebe
 
 ## Tweaks
 
-✅ empfohlen, ⚠ optional, ⛔ nicht empfohlen, 🔒 senkt die Sicherheit, 🎮 kann Anti-Cheat betreffen, 🧪 noch nicht auf echter Hardware oder in der Wirkung getestet und deshalb nie vorausgewählt.
+✅ empfohlen, ⚠ optional, ⛔ nicht empfohlen, 🔒 senkt die Sicherheit, 🎮 kann Anti-Cheat betreffen, 🧪 noch nicht auf echter Hardware oder in der Wirkung getestet und deshalb beim Öffnen nicht angehakt.
+
+„Empfohlen“ sind auch Tweaks, die die Leistung theoretisch steigern könnten, deren Wirkung aber nicht belegt ist. Das Programm sagt das bei jedem davon dazu.
 
 Begründungen, Quellen und genaue Werte stehen in der [Tweak-Liste](Tweak-Liste.md).
 
@@ -59,27 +75,28 @@ Begründungen, Quellen und genaue Werte stehen in der [Tweak-Liste](Tweak-Liste.
 
 | Bereich | Tweaks |
 |---|---|
-| Windows | ✅ Spielmodus an<br>✅🧪 Benachrichtigungen aus<br>✅ „Auf den neuesten Stand bringen“ aus<br>✅ Mausbeschleunigung aus<br>⚠ „Nicht stören“ einschalten (öffnet die Einstellung)<br>⚠🧪 Bluetooth aus<br>⚠ Dynamische Beleuchtung aus<br>⚠🧪 Neustart-Hinweis von Windows Update aus<br>⚠ Erweiterte Dateisuche an<br>⚠ Terminal startet mit PowerShell 7<br>⛔🧪 Updates für andere Microsoft-Produkte aus<br>⛔🧪 Edge sperren |
-| Leistung | ✅ Alte Timer-Tweaks zurücksetzen<br>⚠ Energieplan „Ultimative Leistung“ (Laptop ⛔)<br>⚠ Visuelle Effekte reduzieren<br>⚠ Transparenz und Animationen aus<br>⚠ Games-Priorität „High“<br>⚠ Win32PrioritySeparation 26<br>⚠ SystemResponsiveness 10<br>⚠ Adobe-Dienste reduzieren<br>⚠🧪 Intel-Fernwartungsdienst (LMS) aus<br>⚠🧪 Ruhezustand als Standard (Laptop)<br>⛔🔒🎮 Speicherintegrität aus |
-| Grafik | ✅ Hintergrundaufnahme aus<br>✅🧪 Höchste Bildwiederholrate<br>✅🧪 Optimierungen für Fenstermodus an<br>✅🧪 HAGS an (Grafikplanung durch die Grafikkarte)<br>⚠ GameDVR aus |
-| Netzwerk | ✅ Updates über getaktete Verbindungen aus<br>✅ Updates von anderen Geräten aus<br>⚠ Netzwerkdrosselung aus<br>⚠🧪 Energiesparendes Ethernet aus (bei Intel I225/I226 ✅) |
+| Windows | ✅ Spielmodus an<br>✅🧪 Benachrichtigungen aus<br>✅ „Auf den neuesten Stand bringen“ aus<br>✅ Mausbeschleunigung aus<br>⚠ „Nicht stören“ einschalten (öffnet die Einstellung)<br>⚠🧪 Bluetooth aus<br>✅ Dynamische Beleuchtung aus<br>⚠🧪 Neustart-Hinweis von Windows Update aus<br>⚠ Erweiterte Dateisuche an<br>⚠ Terminal startet mit PowerShell 7<br>⛔🧪 Updates für andere Microsoft-Produkte aus<br>⛔🧪 Edge sperren |
+| Leistung | ✅ Alte Timer-Tweaks zurücksetzen<br>✅ Energieplan „Ultimative Leistung“ (Laptop ⛔)<br>✅ Visuelle Effekte reduzieren<br>✅ Transparenz und Animationen aus<br>✅ Games-Priorität „High“<br>✅ Win32PrioritySeparation 26<br>✅ SystemResponsiveness 10<br>✅ Adobe-Dienste reduzieren<br>✅🧪 Intel-Fernwartungsdienst (LMS) aus<br>⚠🧪 Ruhezustand als Standard (Laptop)<br>⛔🔒🎮 Speicherintegrität aus |
+| Grafik | ✅ Hintergrundaufnahme aus<br>✅🧪 Höchste Bildwiederholrate<br>✅🧪 Optimierungen für Fenstermodus an<br>✅🧪 HAGS an (Grafikplanung durch die Grafikkarte)<br>✅ GameDVR aus |
+| Netzwerk | ✅ Updates über getaktete Verbindungen aus<br>✅ Updates von anderen Geräten aus<br>✅ Netzwerkdrosselung aus<br>✅🧪 Energiesparendes Ethernet aus |
 | Datenschutz | ✅ Datenschutz-Schalter aus<br>⚠🧪 Geräteübergreifend teilen aus<br>⚠🧪 Cloud-Suche, Suchverlauf und Such-Highlights aus |
 
 ### Nur Nvidia
 
 Alle 🧪: Das Lesen ist auf einer echten Karte geprüft, das Setzen bisher nur bei V-Sync.
 
-✅ V-Sync aus, ✅ Low Latency Mode, ✅ Texturfilterung „Hohe Leistung“, ⚠ OpenGL-Grafikkarte festlegen, ⚠ Antialiasing-Gammakorrektur aus, ⚠ Energieverwaltung „Maximale Leistung“ (Laptop ⛔), ⚠ Anisotrope Abtastoptimierung an
+✅ V-Sync aus, ✅🎮 Low Latency Mode, ✅ Texturfilterung „Hohe Leistung“, ✅ OpenGL-Grafikkarte festlegen (⚠ bei mehreren Nvidia-Karten), ✅ Energieverwaltung „Maximale Leistung“ (Laptop ⛔), ✅ Anisotrope Abtastoptimierung an, ⚠ Antialiasing-Gammakorrektur aus
 
 ### Nur AMD
 
 **Alle 🧪: nicht auf echter AMD-Hardware getestet.**
 
-⚠🎮 Radeon Anti-Lag an, ⚠ Overlay, Werbung und Animationen der AMD-Software aus, ⚠ AMD-Tastenkürzel aus, ⚠ Texturfilterung „Leistung“, ⚠ Tessellation aus
+✅ Overlay, Werbung und Animationen der AMD-Software aus, ✅ Texturfilterung „Leistung“, ✅ Tessellation aus, ⚠ AMD-Tastenkürzel aus, ⚠🎮 Radeon Anti-Lag an
 
 ## Risiken
 
 - **Speicherintegrität aus** schwächt den Schutz vor Schadsoftware im Windows-Kern. Manche Spiele oder Anti-Cheats verlangen sie. Das Programm nennt den Tweak deshalb vor dem Start noch einmal einzeln.
+- **Low Latency Mode (Nvidia):** Das Anti-Cheat BattlEye [rät, ihn auszuschalten](https://www.battleye.com/support/faq/), weil beim Spielen andere Programme versehentlich beendet werden können. Deshalb wählt ihn nur der Knopf „Alle“ aus.
 - **Edge sperren** kann Links in Windows und einzelne Apps stören.
 - Treiber-Tweaks gelten für alle Spiele. Ein Treiber-Update kann sie zurücksetzen.
 - Miss selbst nach, zum Beispiel mit CapFrameX, und ändere wenige Dinge auf einmal.

@@ -53,6 +53,8 @@ public sealed class UiTests : IDisposable
         }
     }
 
+    private static void SelectAll(MainViewModel vm) => vm.Presets.Single(p => p.Preset == Preset.All).Select.Execute(null);
+
     [Fact]
     public Task Opens_WithRecommendedAndTestedTweaksOnly() => UiThread.Run(async () =>
     {
@@ -64,22 +66,23 @@ public sealed class UiTests : IDisposable
     });
 
     [Fact]
-    public Task SelectAll_LeavesStartupAlone_AndNoneClears() => UiThread.Run(async () =>
+    public Task All_SelectsEverythingPossible_AndNoneClears() => UiThread.Run(async () =>
     {
         var vm = await Open(Services());
-        vm.SelectAll.Execute(null);
-        Assert.All(vm.Rows, r => Assert.Equal(r.IsAvailable && r.Tweak.Category != TweakCategory.Startup, r.IsChecked));
+        SelectAll(vm);
+        Assert.All(vm.Rows, r => Assert.Equal(r.IsAvailable, r.IsChecked));
         vm.SelectNone.Execute(null);
         Assert.Equal((0, "Nothing selected", false), (vm.SelectedCount, vm.SelectedText, vm.Start.CanExecute(null)));
     });
 
     [Fact]
-    public Task SelectAll_ActsOnTheOpenPageOnly() => UiThread.Run(async () =>
+    public Task SelectSection_ActsOnTheOpenPageOnly() => UiThread.Run(async () =>
     {
         var vm = await Open(Services());
         vm.SelectNone.Execute(null);
         vm.SelectedNav = vm.Nav.Single(n => n.Page == PageKind.Startup);
-        vm.SelectAll.Execute(null);
+        Assert.True(vm.IsSection);
+        vm.SelectSection.Execute(null);
         Assert.Equal(["Discord", "Steam"], vm.Rows.Where(r => r.IsChecked).Select(r => r.Title).Order());
         vm.SelectedNav = vm.Nav[0];
         vm.SelectNone.Execute(null);
@@ -170,7 +173,7 @@ public sealed class UiTests : IDisposable
     {
         var vm = await Open(Services());
         vm.SelectNone.Execute(null);
-        Assert.True(await Notices(vm.Start, () => vm.SelectAll.Execute(null)));
+        Assert.True(await Notices(vm.Start, () => SelectAll(vm)));
         var undo = new UndoOverlay([new UndoItem("A", "A", DateTimeOffset.Now)], _ => { }, new Command(() => { }));
         Assert.True(await Notices(undo.Undo, () => undo.SelectAll.Execute(null)));
 
@@ -192,7 +195,7 @@ public sealed class UiTests : IDisposable
     {
         var before = _sys.Registry.Dump();
         var vm = await Open(Services(dryRun: true));
-        vm.SelectAll.Execute(null);
+        SelectAll(vm);
         vm.Start.Execute(null);
         Assert.Contains("nothing changed", (await Answer(vm)).Title);
         Assert.Equal((before, 0), (_sys.Registry.Dump(), _sys.Registry.Writes));
@@ -223,7 +226,7 @@ public sealed class UiTests : IDisposable
     public Task RiskyTweaks_AreListedOneByOneBeforeStart() => UiThread.Run(async () =>
     {
         var vm = await Open(Services());
-        vm.SelectAll.Execute(null);
+        SelectAll(vm);
         var risky = vm.Rows.Where(r => r.IsChecked && (r.IsSecurity || r.IsAntiCheat)).ToList();
         Assert.NotEmpty(risky);
         vm.Start.Execute(null);
@@ -253,6 +256,45 @@ public sealed class UiTests : IDisposable
         Assert.True(vm.IsListEmpty);
     });
 
+    /// <summary>„Alle“ mit vielen Autostart-Programmen ergibt eine lange Rückfrage. Im kleinsten Fenster müssen die Knöpfe trotzdem im Bild sein.</summary>
+    [Theory]
+    [InlineData(Language.English)]
+    [InlineData(Language.German)]
+    public Task SmallestWindow_KeepsTheAnswerButtonsVisible(Language language) => UiThread.Run(async () =>
+    {
+        Translation.Current = language;
+        UiText.Now.Refresh();
+        App.UseTheme(false);
+        for (var i = 0; i < 40; i++) _sys.Registry.Seed(RegistryRoot.User, @"Software\Microsoft\Windows\CurrentVersion\Run", $"Ein Programm mit Namen {i}", "x.exe", Microsoft.Win32.RegistryValueKind.String);
+        var vm = await Open(Services(false, DriverTweakTests.Radeon));
+        var window = new MainWindow(vm) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -8000, Top = 0, ShowInTaskbar = false, ShowActivated = false };
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        window.Show();
+        SelectAll(vm);
+        await Picture("auswahl");
+        vm.Start.Execute(null);
+        await UiThread.Until(() => vm.Overlay is QuestionOverlay);
+        await Picture("frage");
+        var root = (FrameworkElement)window.Content;
+        var question = (QuestionOverlay)vm.Overlay!;
+        foreach (var command in new[] { question.YesCommand, question.NoCommand })
+        {
+            var button = Buttons(root).Single(b => b.Command == command);
+            var area = button.TransformToAncestor(root).TransformBounds(new Rect(button.RenderSize));
+            Assert.True(button.ActualHeight > 0 && new Rect(root.RenderSize).Contains(area), $"{button.Content}: {area} in {root.RenderSize}");
+        }
+        question.NoCommand.Execute(null);
+        window.Close();
+
+        async Task Picture(string page)
+        {
+            await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            App.SavePicture(window, Path.Combine(Environment.GetEnvironmentVariable("TWEAKER_BILDER") ?? _dir, $"klein-{language}-{page}.png"));
+        }
+        static IEnumerable<System.Windows.Controls.Button> Buttons(DependencyObject from) => Enumerable.Range(0, System.Windows.Media.VisualTreeHelper.GetChildrenCount(from))
+            .Select(i => System.Windows.Media.VisualTreeHelper.GetChild(from, i)).SelectMany(c => c is System.Windows.Controls.Button b ? [b] : Buttons(c));
+    });
+
     [Theory]
     [InlineData("nvidia-dunkel-en", false, false, Language.English)]
     [InlineData("nvidia-dunkel-de", false, false, Language.German)]
@@ -267,6 +309,10 @@ public sealed class UiTests : IDisposable
         var window = new MainWindow(vm) { WindowStartupLocation = WindowStartupLocation.Manual, Left = -8000, Top = 0, ShowInTaskbar = false, ShowActivated = false };
         window.Show();
         await Shoot("liste");
+        vm.Presets[0].Select.Execute(null);
+        await Shoot("empfohlen");
+        SelectAll(vm);
+        await Shoot("alle");
         foreach (var r in vm.Rows.Where(r => r.Rating != Rating.Recommended).Take(1)) r.IsReasonOpen = true;
         vm.SelectedNav = vm.Nav.Single(n => n.Category == TweakCategory.Graphics);
         await Shoot("grafik");
@@ -277,7 +323,7 @@ public sealed class UiTests : IDisposable
         vm.SelectedNav = vm.Nav.Single(n => n.Page == PageKind.TechTool);
         await Shoot("techtool");
         vm.SelectedNav = vm.Nav[0];
-        vm.SelectAll.Execute(null);
+        SelectAll(vm);
         vm.Start.Execute(null);
         await UiThread.Until(() => vm.Overlay is QuestionOverlay);
         await Shoot("frage");

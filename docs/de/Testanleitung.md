@@ -11,7 +11,7 @@ Die Anleitung nennt die deutschen Knöpfe. Stell das Programm dafür oben rechts
 1. PowerShell im Ordner der Datei öffnen und `.\PC-Gaming-Tweaker.exe --test-mode` eingeben.
 2. Stimmen Grafikkarte, Treiberversion und Windows-Version oben im Fenster?
 3. Ist der richtige Modus gewählt? Schalte um: Verschwinden die Tweaks der anderen Marke, und erscheint eine Warnung?
-4. „Empfohlene auswählen“, dann „Testlauf starten“. Das Ergebnis muss sagen, dass nichts geändert wurde.
+4. Klick nacheinander auf **Empfohlen**, **Empfohlen + Optional** und **Alle**. Die Auswahl muss jedes Mal komplett wechseln, und nur bei „Alle“ darf die Anti-Cheat-Warnung erscheinen. Danach „Testlauf starten“: Das Ergebnis muss sagen, dass nichts geändert wurde.
 5. Passt der Zustand rechts? Vergleiche ein paar Tweaks mit den Windows-Einstellungen, zum Beispiel Spielmodus, Benachrichtigungen und HAGS.
 6. **Netzwerk** > **Energiesparendes Ethernet aus**: Steht dort deine Netzwerkkarte? Vergleiche mit Geräte-Manager > Netzwerkkarte > **Erweitert** > „Energy-Efficient Ethernet“.
 

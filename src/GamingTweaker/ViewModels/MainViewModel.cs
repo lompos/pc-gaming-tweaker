@@ -25,6 +25,23 @@ public sealed class NavItem(Func<string> title, PageKind page, TweakCategory? ca
     public string CountText => Count > 0 ? Count.ToString() : "";
 }
 
+/// <summary>Einer der drei Knöpfe, die eine ganze Auswahl setzen.</summary>
+public sealed class PresetButton(Preset preset, Func<string> title, Func<string> text, Command select) : Observable
+{
+    private int _count;
+    private bool _isActive;
+    public Preset Preset => preset;
+    public string Title => title();
+    public string Text => text();
+    public Command Select => select;
+    public bool IsRisky => preset == Preset.All;
+    /// <summary>So viele Tweaks wählt der Knopf auf diesem PC aus.</summary>
+    public int Count { get => _count; set => Set(ref _count, value); }
+    /// <summary>Die aktuelle Auswahl ist genau die dieses Knopfs.</summary>
+    public bool IsActive { get => _isActive; set => Set(ref _isActive, value); }
+    public void Refresh() => Raise("");
+}
+
 public sealed class MainViewModel : Observable, IInteraction
 {
     private readonly IAppServices _services;
@@ -35,6 +52,7 @@ public sealed class MainViewModel : Observable, IInteraction
     private Overlay? _overlay;
     private string _search = "";
     private bool _isBusy, _refreshing;
+    private Preset? _chosen;
 
     public MainViewModel(IAppServices services, PcState pc)
     {
@@ -59,8 +77,17 @@ public sealed class MainViewModel : Observable, IInteraction
         View.SortDescriptions.Add(new SortDescription(nameof(TweakRow.Group), ListSortDirection.Ascending));
         View.SortDescriptions.Add(new SortDescription(nameof(TweakRow.Order), ListSortDirection.Ascending));
 
-        SelectRecommended = new Command(() => Select(r => r.Tweak.IsPreselected), Idle);
-        SelectAll = new Command(() => Select(_ => true), Idle);
+        Presets =
+        [
+            Button(Preset.Recommended, () => Tr("Recommended", "Empfohlen"),
+                () => Tr("All recommended tweaks. Nothing that may affect anti-cheat.", "Alle empfohlenen Tweaks. Nichts, was Anti-Cheat betreffen kann.")),
+            Button(Preset.RecommendedAndOptional, () => Tr("Recommended + Optional", "Empfohlen + Optional"),
+                () => Tr("Also all optional tweaks and startup programs. Nothing that may affect anti-cheat.", "Dazu alle optionalen Tweaks und Autostart-Programme. Nichts, was Anti-Cheat betreffen kann.")),
+            Button(Preset.All, () => Tr("All", "Alle"),
+                () => Tr("Everything this PC allows, including risks for anti-cheat and security.", "Alles, was auf diesem PC geht, auch mit Risiko für Anti-Cheat und Sicherheit.")),
+        ];
+        PresetButton Button(Preset preset, Func<string> title, Func<string> text) => new(preset, title, text, new Command(async () => await ApplyPresetAsync(preset), Idle));
+        SelectSection = new Command(() => Select(_ => true), Idle);
         SelectNone = new Command(() => Select(_ => false, everywhere: SelectedNav == Nav[0]), Idle);
         Start = new Command(async () => await RunAsync(), () => Idle() && SelectedCount > 0);
         ShowUndo = new Command(OpenUndo, () => Idle() && !IsDryRun);
@@ -80,8 +107,8 @@ public sealed class MainViewModel : Observable, IInteraction
     public IReadOnlyList<NavItem> Nav { get; }
     public ObservableCollection<Hint> Hints { get; } = [];
 
-    public Command SelectRecommended { get; }
-    public Command SelectAll { get; }
+    public IReadOnlyList<PresetButton> Presets { get; }
+    public Command SelectSection { get; }
     public Command SelectNone { get; }
     public Command Start { get; }
     public Command ShowUndo { get; }
@@ -146,7 +173,7 @@ public sealed class MainViewModel : Observable, IInteraction
         {
             if (value is null || _mode == value || !Idle()) { Raise(); return; }
             _mode = value;
-            Rebuild(Rows.Where(r => r.IsChecked).Select(r => r.Tweak.Id).ToHashSet());
+            RebuildKeepingSelection();
         }
     }
 
@@ -161,10 +188,11 @@ public sealed class MainViewModel : Observable, IInteraction
             _services.SaveLanguage(value);
             UiText.Now.Refresh();
             foreach (var nav in Nav) nav.Refresh();
+            foreach (var preset in Presets) preset.Refresh();
             Raise("");
             // Eine Karte ohne Treiber und ein Lesefehler tragen ihren Text schon seit der Erkennung in sich.
             if (_pc.Problem is not null || _pc.Gpus.Any(g => g.State == DriverState.Missing)) Ready = RecheckAsync();
-            else Rebuild(Rows.Where(r => r.IsChecked).Select(r => r.Tweak.Id).ToHashSet());
+            else RebuildKeepingSelection();
         }
     }
 
@@ -179,12 +207,16 @@ public sealed class MainViewModel : Observable, IInteraction
         {
             if (value is null || !Set(ref _selectedNav, value)) return;
             Raise(nameof(Page));
+            Raise(nameof(IsSection));
+            Raise(nameof(ClearText));
             View.Refresh();
             Raise(nameof(IsListEmpty));
         }
     }
 
     public PageKind Page => SelectedNav.Page;
+    public bool IsSection => SelectedNav.Category is not null;
+    public string ClearText => IsSection ? Tr("Clear this section", "Diesen Bereich abwählen") : Tr("Clear selection", "Auswahl aufheben");
 
     public string Search
     {
@@ -214,8 +246,14 @@ public sealed class MainViewModel : Observable, IInteraction
         return Search.Length == 0 || $"{row.Title} {row.Description} {row.Reason}".Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase);
     }
 
+    /// <summary>
+    /// Galt gerade einer der drei Knöpfe, gilt er auch für die neue Liste. Wer von Nvidia auf AMD wechselt, bekommt so die passenden
+    /// Treiber-Tweaks dazu. Eine von Hand geänderte Auswahl bleibt, wie sie ist.
+    /// </summary>
+    private void RebuildKeepingSelection() => Rebuild(Rows.Where(r => r.IsChecked).Select(r => r.Tweak.Id).ToHashSet(), ActivePreset);
+
     /// <param name="keep">Bisherige Auswahl; null heißt Vorauswahl wie beim ersten Öffnen.</param>
-    private void Rebuild(HashSet<string>? keep)
+    private void Rebuild(HashSet<string>? keep, Preset? preset = null)
     {
         IReadOnlyList<Tweak> catalog;
         try
@@ -248,10 +286,10 @@ public sealed class MainViewModel : Observable, IInteraction
                      nameof(Notice), nameof(HasNotice), nameof(OfferDriver), nameof(IsListEmpty), nameof(EmptyText),
                  }) Raise(name);
         OnSelectionChanged();
-        Ready = LoadAsync(keep);
+        Ready = LoadAsync(keep, preset);
     }
 
-    private async Task LoadAsync(HashSet<string>? keep)
+    private async Task LoadAsync(HashSet<string>? keep, Preset? preset)
     {
         IsBusy = true;
         try
@@ -261,7 +299,7 @@ public sealed class MainViewModel : Observable, IInteraction
             Hints.Clear();
             foreach (var hint in hints) Hints.Add(hint);
             await RefreshAsync(Rows.ToList());
-            foreach (var row in Rows) row.IsChecked = keep?.Contains(row.Tweak.Id) ?? row.Tweak.IsPreselected;
+            foreach (var row in Rows) row.IsChecked = preset is { } p ? Wants(p, row) : keep?.Contains(row.Tweak.Id) ?? row.Tweak.IsPreselected;
         }
         finally
         {
@@ -287,6 +325,7 @@ public sealed class MainViewModel : Observable, IInteraction
             return rows.Select(r => r.Inspect(system, recent.Contains(r.Tweak.Id))).ToList();
         });
         foreach (var (row, state) in rows.Zip(states)) row.Accept(state);
+        OnSelectionChanged();
     }
 
     private HashSet<string> ChangedSinceBoot(string sid)
@@ -300,7 +339,48 @@ public sealed class MainViewModel : Observable, IInteraction
         catch (Exception ex) when (ex is BackupCorruptException or IOException or UnauthorizedAccessException) { return []; }
     }
 
-    /// <summary>Wirkt nur auf den offenen Bereich. Autostart-Programme gehören nie zu "Alle Tweaks".</summary>
+    // Die drei Knöpfe
+
+    /// <summary>
+    /// Ersetzt die ganze Auswahl, egal welcher Bereich offen ist oder wonach gesucht wird. Angewendet wird dabei nichts.
+    /// </summary>
+    private async Task ApplyPresetAsync(Preset preset)
+    {
+        IsBusy = true;
+        try
+        {
+            // Eine andere Variante kann anders verfügbar sein. Deshalb erst nachsehen, dann ankreuzen.
+            var reset = Rows.Where(r => r.HasWorseOption).ToList();
+            foreach (var row in reset) row.ResetOption();
+            if (reset.Count > 0) await RefreshAsync(reset);
+            foreach (var row in Rows) row.IsChecked = Wants(preset, row);
+            _chosen = preset;
+            OnSelectionChanged();
+        }
+        finally { IsBusy = false; }
+    }
+
+    private bool Wants(Preset preset, TweakRow row) => preset.Includes(row.Tweak)
+        && (row.Tweak.Scope == TweakScope.General || !ModeSelector.IsSideGraphics(Mode ?? GpuMode.GeneralOnly, _pc.Gpus));
+
+    /// <summary>Der zuletzt gedrückte Knopf, solange die Auswahl noch genau dazu passt.</summary>
+    private Preset? ActivePreset => _chosen is { } chosen && Rows.All(r => r.IsChecked == (r.IsAvailable && Wants(chosen, r)) && !r.HasWorseOption) ? chosen : null;
+
+    /// <summary>Rote Leiste über der Fußzeile, solange etwas mit Anti-Cheat-Risiko ausgewählt ist. Sonst null.</summary>
+    public string? AntiCheatNotice
+    {
+        get
+        {
+            var titles = string.Join(", ", Rows.Where(r => r is { IsChecked: true, IsAntiCheat: true }).Select(r => r.Title));
+            return titles.Length == 0 ? null : Tr("Anti-cheat risk: ", "Anti-Cheat-Risiko: ") + titles + ". " + AntiCheatRisk;
+        }
+    }
+
+    public bool HasAntiCheatNotice => AntiCheatNotice is not null;
+    private static string AntiCheatRisk => Tr("Games with anti-cheat may refuse to start. A ban can't be ruled out. Untick this if you play such games.",
+        "Spiele mit Anti-Cheat starten damit eventuell nicht mehr. Eine Sperre lässt sich nicht ausschließen. Wähle das ab, wenn du solche Spiele spielst.");
+
+    /// <summary>Wirkt nur auf den offenen Bereich. Autostart-Programme stehen nicht unter "Alle Tweaks".</summary>
     private void Select(Func<TweakRow, bool> which, bool everywhere = false)
     {
         foreach (var row in Rows.Where(r => everywhere || InPage(r))) row.IsChecked = which(row);
@@ -310,6 +390,14 @@ public sealed class MainViewModel : Observable, IInteraction
     {
         Raise(nameof(SelectedCount));
         Raise(nameof(SelectedText));
+        Raise(nameof(AntiCheatNotice));
+        Raise(nameof(HasAntiCheatNotice));
+        var active = ActivePreset;
+        foreach (var button in Presets)
+        {
+            button.Count = Rows.Count(r => (r.IsAvailable || r.HasWorseOption) && Wants(button.Preset, r));
+            button.IsActive = button.Preset == active;
+        }
     }
 
     // Abläufe
@@ -322,7 +410,7 @@ public sealed class MainViewModel : Observable, IInteraction
         // Den gewählten Modus nur ersetzen, wenn er nicht mehr zur Hardware passt.
         if (Mode is null || ModeSelector.Mismatch(Mode.Value, _pc.Gpus) is not null || Mode == GpuMode.GeneralOnly)
             _mode = ModeSelector.Suggest(_pc.Gpus).Mode ?? _mode;
-        Rebuild(Rows.Where(r => r.IsChecked).Select(r => r.Tweak.Id).ToHashSet());
+        RebuildKeepingSelection();
         await Ready;
     }
 
@@ -336,11 +424,17 @@ public sealed class MainViewModel : Observable, IInteraction
             .Select(r => $"{r.Title}: {(r.IsSecurity ? Tr("lowers security", "senkt die Sicherheit") : "")}{(r is { IsSecurity: true, IsAntiCheat: true } ? Tr(" and ", " und ") : "")}{(r.IsAntiCheat ? Tr("may affect anti-cheat", "kann Anti-Cheat betreffen") : "")}.")
             .Concat(extra).ToList();
         var discouraged = chosen.Where(r => r.Rating == Rating.NotRecommended).Select(r => r.Title).ToList();
+        if (chosen.Any(r => r.IsAntiCheat)) warnings.Insert(0, Tr("Anti-cheat: ", "Anti-Cheat: ") + AntiCheatRisk);
+        var startup = chosen.Where(r => r.Tweak.Category == TweakCategory.Startup).Select(r => r.Title).ToList();
+        if (startup.Count > 0) warnings.Add(Tr("No longer start with Windows: ", "Starten nicht mehr mit Windows: ") + string.Join(", ", startup) + ".");
         if (discouraged.Count > 0) warnings.Add(Tr("Not recommended: ", "Nicht empfohlen: ") + string.Join(", ", discouraged) + ".");
         var text = IsDryRun
             ? Tr("The test run only shows what would change. Your PC stays as it is.", "Der Testlauf zeigt nur, was sich ändern würde. Dein PC bleibt unverändert.")
             : Tr("First the program creates a restore point and backs up all current values. If System Protection is off for the Windows drive, it is turned on for this.",
                 "Vorher legt das Programm einen Wiederherstellungspunkt an und sichert alle bisherigen Werte. Ist der Computerschutz für das Windows-Laufwerk aus, wird er dafür eingeschaltet.");
+        var untested = chosen.Count(r => r.IsUntested);
+        if (untested > 0) text += "\n\n" + (untested == 1 ? Tr("One of the selected tweaks is marked \"untested\".", "Einer der ausgewählten Tweaks ist als „ungetestet“ markiert.")
+            : Tr($"{untested} of the selected tweaks are marked \"untested\".", $"{untested} der ausgewählten Tweaks sind als „ungetestet“ markiert."));
         if (!await Ask(new QuestionOverlay(chosen.Count == 1 ? Tr("Apply 1 tweak?", "1 Tweak anwenden?") : Tr($"Apply {chosen.Count} tweaks?", $"{chosen.Count} Tweaks anwenden?"), text, StartText, Tr("Cancel", "Abbrechen"), warnings))) return;
 
         var progress = new ProgressOverlay();

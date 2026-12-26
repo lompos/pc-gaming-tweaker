@@ -2,6 +2,30 @@
 
 [English](../../CHANGELOG.md) | **Deutsch**
 
+## 1.1.0
+
+### Neu
+
+- **Drei Knöpfe, die eine Auswahl für dich treffen:** „Empfohlen“, „Empfohlen + Optional“ und „Alle“. Sie wählen nur aus, angewendet wird erst mit „Starten“. Jeder Klick ersetzt die vorherige Auswahl, und die Zahl auf dem Knopf zeigt, wie viele Tweaks zu deinem PC passen.
+- „Empfohlen“ und „Empfohlen + Optional“ wählen nie Tweaks aus, die Anti-Cheat betreffen können. „Alle“ tut das und zeigt eine deutliche Warnung. Sie erscheint auch, wenn du so einen Tweak selbst anhakst.
+- Ist einer der Knöpfe aktiv und du wechselst zwischen Nvidia und AMD, sind die passenden Treiber-Tweaks gleich mit ausgewählt.
+- Vor dem Start nennt das Programm auch die Autostart-Programme, die abgeschaltet werden, und wie viele der ausgewählten Tweaks ungetestet sind.
+
+### Geändert
+
+- 18 Tweaks sind von „Optional“ zu „Empfohlen“ gewechselt, weil sie die Leistung steigern könnten. Das ist theoretisch plausibel, aber nicht belegt. Das Programm nennt bei jedem den Grund:
+  - für alle: Energieplan „Ultimative Leistung“ (nicht bei Laptops und Ryzen X3D mit zwei Chiplets), Visuelle Effekte reduzieren, Transparenz und Animationen aus, Dynamische Beleuchtung aus, Games-Priorität „High“, Win32PrioritySeparation 26, Netzwerkdrosselung aus, SystemResponsiveness 10, Energiesparendes Ethernet aus (jetzt bei allen Karten), GameDVR aus (nicht bei Ryzen X3D mit zwei Chiplets), Adobe-Dienste reduzieren, Intel-Fernwartungsdienst (LMS) aus
+  - Nvidia: OpenGL-Grafikkarte festlegen (wenn es nur eine gibt), Energieverwaltung „Maximale Leistung“ (nicht bei Laptops), Anisotrope Abtastoptimierung an
+  - AMD: Overlay, Werbung und Animationen aus, Texturfilterung „Leistung“, Tessellation aus
+- Alle Tweaks wurden noch einmal auf Anti-Cheat geprüft. Low Latency Mode (Nvidia) ist jetzt markiert, weil das Anti-Cheat BattlEye rät, ihn auszuschalten.
+- „Empfohlene auswählen“ und „Alle auswählen“ sind durch die neuen Knöpfe ersetzt. Innerhalb eines Bereichs kannst du weiterhin alles an- oder abwählen.
+
+### Verbessert
+
+- Eine in Windows deaktivierte Grafikkarte zählt nicht mehr, wenn das Programm zwischen Nvidia und AMD entscheidet.
+- Im Autostart werden mehr Anti-Cheat-Programme erkannt.
+- Lange Rückfragen vor dem Start lassen sich scrollen, damit die Knöpfe immer sichtbar bleiben.
+
 ## 1.0.0
 
 ### Behoben

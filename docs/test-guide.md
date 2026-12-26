@@ -9,7 +9,7 @@ Allow about 20 minutes. Save your open work first. Write down anything that diff
 1. Open PowerShell in the folder of the file and enter `.\PC-Gaming-Tweaker.exe --test-mode`.
 2. Are the graphics card, driver version and Windows version at the top of the window correct?
 3. Is the right mode selected? Switch it: do the tweaks of the other brand disappear, and does a warning appear?
-4. "Select recommended", then "Start test run". The result must say that nothing was changed.
+4. Click **Recommended**, **Recommended + Optional** and **All** one after the other. The selection must change completely each time, and only with "All" may the anti-cheat warning appear. Then "Start test run": the result must say that nothing was changed.
 5. Does the state on the right match? Compare a few tweaks with Windows Settings, for example Game Mode, notifications and HAGS.
 6. **Network** > **Turn off Energy-Efficient Ethernet**: Is your network adapter named there? Compare with Device Manager > network adapter > **Advanced** > "Energy-Efficient Ethernet".
 7. Click **DE** and **EN** at the top right. All texts must change at once and your selection must stay.

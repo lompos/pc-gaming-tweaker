@@ -86,7 +86,6 @@ public partial class MainWindow : Window
     {
         static Visibility If(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
         ListPage.Visibility = If(_vm.Page is PageKind.Tweaks or PageKind.Startup);
-        RecommendedButton.Visibility = If(_vm.Page != PageKind.Startup);
         StartupIntro.Visibility = If(_vm.Page == PageKind.Startup);
         HintPage.Visibility = If(_vm.Page == PageKind.Hints);
         ToolPage.Visibility = If(_vm.Page == PageKind.TechTool);

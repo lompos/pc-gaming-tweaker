@@ -23,6 +23,14 @@ public class HardwareTests
     [Fact] public void NvidiaAndUnknownAmd_AsksUser() => Assert.Null(ModeSelector.Suggest([Rtx, UnknownAmd]).Mode);
 
     [Fact]
+    public void DisabledCard_DoesNotCount_UnlessItIsTheOnlyOne()
+    {
+        var off = Gpu(0x10DE, 0x2786, "NVIDIA GeForce RTX 4070", code: 22);
+        Assert.Equal(GpuMode.Amd, ModeSelector.Suggest([off, Radeon]).Mode);
+        Assert.Equal(GpuMode.Nvidia, ModeSelector.Suggest([off, RyzenGraphics]).Mode);
+    }
+
+    [Fact]
     public void FreshWindows_RadeonWithoutDriver_IsStillAmd()
     {
         var card = Gpu(0x1002, 0x7550, "Microsoft Basic Display Adapter", "Microsoft", "BasicDisplay");

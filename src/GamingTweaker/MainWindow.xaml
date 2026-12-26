@@ -107,14 +107,19 @@
         <DataTemplate DataType="{x:Type vm:QuestionOverlay}">
             <StackPanel Width="500">
                 <TextBlock Style="{StaticResource Heading}" Text="{Binding Title}"/>
-                <TextBlock Text="{Binding Text}" Margin="0,12,0,0" LineHeight="21"/>
-                <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,10,0,0" Focusable="False">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border BorderBrush="{DynamicResource Bad}" BorderThickness="2,0,0,0" Padding="12,3" Margin="0,8,0,0"><TextBlock Text="{Binding}" LineHeight="20"/></Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <!-- Bei „Alle“ kommt viel zusammen. Die Knöpfe müssen trotzdem im Bild bleiben. -->
+                <ScrollViewer x:Name="Details" VerticalScrollBarVisibility="Auto" MaxHeight="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:Shrink.ForQuestion}}" Margin="0,12,0,0" Padding="0,0,10,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Text}" LineHeight="21"/>
+                        <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource Bad}" BorderThickness="2,0,0,0" Padding="12,3" Margin="0,8,0,0"><TextBlock Text="{Binding}" LineHeight="20"/></Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
                 <DockPanel Margin="0,26,0,0" LastChildFill="False">
                     <TextBlock Style="{StaticResource Quiet}" Text="{Binding Countdown}" VerticalAlignment="Center"/>
                     <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding Yes}" Command="{Binding YesCommand}" TabIndex="2" Margin="10,0,0,0"/>
@@ -285,12 +290,28 @@
 
                 <!-- Tweaks und Autostart -->
                 <DockPanel x:Name="ListPage" Grid.Column="1" Margin="12,16,0,0">
+                    <ItemsControl x:Name="PresetBar" DockPanel.Dock="Top" ItemsSource="{Binding Presets}" Focusable="False" Margin="0,0,14,12" AutomationProperties.Name="{vm:Text Presets}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button x:Name="Card" Style="{StaticResource PresetCard}" Command="{Binding Select}" ToolTip="{Binding Text}" Margin="0,0,10,0" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Text}">
+                                    <DockPanel>
+                                        <DockPanel DockPanel.Dock="Top">
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Quiet}" Text="{Binding Count}" Margin="8,0,0,0"/>
+                                            <TextBlock x:Name="Risk" DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE7BA;" FontSize="15" Foreground="{DynamicResource Warn}" Margin="0,0,7,0" Visibility="{Binding IsRisky, Converter={StaticResource Show}}"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15"/>
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource Quiet}" Text="{Binding Text}" FontSize="12.5" Margin="0,4,0,0" Visibility="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static vm:WhenRoomy.Show}}"/>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <Grid DockPanel.Dock="Top" Margin="0,0,24,4">
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
                         <WrapPanel Margin="-5,0,0,0">
-                            <Button x:Name="RecommendedButton" Style="{StaticResource Plain}" Content="{vm:Text SelectRecommended}" Command="{Binding SelectRecommended}"/>
-                            <Button Style="{StaticResource Plain}" Content="{vm:Text SelectAll}" Command="{Binding SelectAll}"/>
-                            <Button Style="{StaticResource Plain}" Content="{vm:Text SelectNone}" Command="{Binding SelectNone}"/>
+                            <Button Style="{StaticResource Plain}" Content="{vm:Text SelectSection}" Command="{Binding SelectSection}" Visibility="{Binding IsSection, Converter={StaticResource Show}}"/>
+                            <Button Style="{StaticResource Plain}" Content="{Binding ClearText}" Command="{Binding SelectNone}"/>
                         </WrapPanel>
                         <Grid Grid.Column="1">
                             <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{vm:Text Search}"/>
@@ -348,13 +369,18 @@
             </Grid>
 
             <!-- Fußzeile -->
-            <Border Grid.Row="3" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,14,24,14">
-                <DockPanel LastChildFill="False">
-                    <TextBlock Text="{Binding SelectedText}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding StartText}" Command="{Binding Start}" Margin="12,0,0,0"/>
-                    <Button DockPanel.Dock="Right" Content="{vm:Text Undo}" Command="{Binding ShowUndo}"/>
-                </DockPanel>
-            </Border>
+            <StackPanel Grid.Row="3">
+                <Border Background="{DynamicResource NoticeFill}" BorderBrush="{DynamicResource Bad}" BorderThickness="4,0,0,0" Padding="24,10" Visibility="{Binding HasAntiCheatNotice, Converter={StaticResource Show}}">
+                    <TextBlock Text="{Binding AntiCheatNotice}" AutomationProperties.LiveSetting="Assertive"/>
+                </Border>
+                <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,14,24,14">
+                    <DockPanel LastChildFill="False">
+                        <TextBlock Text="{Binding SelectedText}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{Binding StartText}" Command="{Binding Start}" Margin="12,0,0,0"/>
+                        <Button DockPanel.Dock="Right" Content="{vm:Text Undo}" Command="{Binding ShowUndo}"/>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
         </Grid>
 
         <Border x:Name="Cover" Background="{DynamicResource Shade}" Visibility="{Binding HasOverlay, Converter={StaticResource Show}}" KeyboardNavigation.TabNavigation="Cycle">

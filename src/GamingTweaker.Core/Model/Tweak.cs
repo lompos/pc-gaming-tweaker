@@ -26,6 +26,11 @@ public sealed class Tweak
     /// <summary>Begründung für optional oder nicht empfohlen; erscheint beim Darüberfahren.</summary>
     public string? Warning { get; init; }
 
+    /// <summary>
+    /// Warum der Tweak die Leistung steigern könnte, obwohl ein Nachweis fehlt. Nur bei Tweaks, die allein deshalb empfohlen sind.
+    /// </summary>
+    public string? PossibleGain { get; init; }
+
     public string? SourceUrl { get; init; }
     public TweakFlags Flags { get; init; }
     public EffectTiming Effect { get; init; }
@@ -54,7 +59,8 @@ public sealed class Tweak
     /// <summary>Öffnet nur eine Windows-Einstellung, setzt selbst nichts.</summary>
     public string? SettingsUri { get; init; }
 
-    public bool IsPreselected => Rating == Rating.Recommended && UntestedNote is null && SettingsUri is null
+    /// <summary>Beim Öffnen schon angehakt. Vorsichtiger als der Knopf „Empfohlen“, denn darum hat noch niemand gebeten.</summary>
+    public bool IsPreselected => Rating == Rating.Recommended && UntestedNote is null && SettingsUri is null && !Flags.HasFlag(TweakFlags.AntiCheat)
                                  && Category != TweakCategory.Startup;
 
     public TweakOption? FindOption(string? optionId) =>

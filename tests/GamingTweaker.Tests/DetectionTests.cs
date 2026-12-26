@@ -76,12 +76,12 @@ public sealed class DetectionTests : IDisposable
     }
 
     [Fact]
-    public void NetworkCard_IsRecommendedOnlyWhereTheVendorSaysSo()
+    public void NetworkCard_SaysWhetherTheVendorRecommendsItOrItIsOnlyPlausible()
     {
         _sys.AddCard("{1}", "Realtek Gaming 2.5GbE Family Controller", "0001", ("*EEE", "1", "1"));
-        Assert.Equal(Rating.Optional, Get("B5").Rating);
+        Assert.Equal((Rating.Recommended, false), (Get("B5").Rating, Get("B5").PossibleGain is null));
         _sys.AddCard("{2}", "Intel(R) Ethernet Controller (3) I225-V", "0002", ("EEELinkAdvertisement", "1", "1"));
-        Assert.Equal(Rating.Recommended, Get("B5").Rating);
+        Assert.Equal((Rating.Recommended, true), (Get("B5").Rating, Get("B5").PossibleGain is null));
     }
 
     [Fact]

@@ -43,11 +43,19 @@ internal static class StartupTweaks
             .Select(file => Entry(root, "StartupFolder", Path.GetFileName(file), Path.GetFileNameWithoutExtension(file), file));
 
     // Ohne ihren Autostart lassen sich manche Spiele erst nach einem Neustart wieder öffnen.
-    private static readonly string[] AntiCheats = ["vanguard", "vgtray", "easyanticheat", "battleye", "faceit"];
+    private static readonly string[] AntiCheats = ["vanguard", "vgtray", "vgc.exe", "anticheat", "battleye", "beservice", "faceit", "eseaclient", "punkbuster", "pnkbstr",
+        "xigncode", "gameguard", "gamemon.des", "npggsvc", "nprotect", "sguard32", "sguard64", "sguardsvc", "sguardupdate", "aceservice64", "acesetup64", "ricochet", "equ8"];
+
+    /// <summary>Leerzeichen und Striche zählen nicht, damit auch „Easy Anti-Cheat“ erkannt wird.</summary>
+    internal static bool IsAntiCheat(string text)
+    {
+        var plain = text.Replace(" ", "").Replace("-", "").Replace("_", "");
+        return AntiCheats.Any(a => plain.Contains(a, StringComparison.OrdinalIgnoreCase));
+    }
 
     private static Tweak Entry(RegistryRoot root, string list, string name, string title, string command) => new()
     {
-        Flags = AntiCheats.Any(a => $"{name} {command}".Contains(a, StringComparison.OrdinalIgnoreCase)) ? TweakFlags.AntiCheat : TweakFlags.None,
+        Flags = IsAntiCheat($"{name}|{command}") ? TweakFlags.AntiCheat : TweakFlags.None,
         Id = $"A13:{root}:{list}:{name}", Title = title, Category = TweakCategory.Startup, Rating = Rating.Optional, Effect = EffectTiming.SignOut,
         Description = command,
         Warning = Tr("The program no longer starts automatically with Windows. You can still open it manually.", "Das Programm startet dann nicht mehr automatisch mit Windows. Von Hand öffnen geht weiter."),

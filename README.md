@@ -22,7 +22,7 @@ A program for Windows 11 with vetted settings for gaming. It detects your graphi
 2. Confirm the prompt for administrator rights. Without them, the program offers to open in test mode.
 3. The program starts in English. Click **DE** at the top right for German. It remembers your choice.
 4. Check at the top whether your graphics card is correct. You can switch the mode.
-5. Select tweaks. Only tweaks that are recommended and tested are preselected. The symbol on the right explains the reason, by hovering or clicking.
+5. Select tweaks, one by one or with one of the [three buttons](#the-three-buttons). When the program opens, only tweaks that are recommended and tested are ticked. The symbol on the right explains the reason, by hovering or clicking.
 6. The current state is shown on the right:
    - **already set**: whether by this program, by hand or by other software
    - **already the default**: nothing is saved, but the default already fits
@@ -32,6 +32,20 @@ A program for Windows 11 with vetted settings for gaming. It detects your graphi
 7. Press **Start**. At the end you see what worked, what was already set and what needs a restart.
 
 Just looking around: start the file with `--test-mode`. Nothing will be changed.
+
+### The three buttons
+
+| Button | Selects |
+|---|---|
+| **Recommended** | all recommended tweaks |
+| **Recommended + Optional** | also all optional tweaks and your startup programs |
+| **All** | every tweak that is possible on this PC, including those that are not recommended |
+
+- The buttons only select. Nothing is applied until you press **Start**.
+- Each click replaces the previous selection. After that you can still tick and untick single tweaks.
+- Only tweaks that fit your graphics card and your PC are selected.
+- **Anti-cheat:** tweaks that may affect anti-cheat are selected only by **All**, and then with a clear warning.
+- Tweaks marked "untested" are selected too. The program tells you how many there are before it starts.
 
 ### Windows warns on first start
 
@@ -51,7 +65,9 @@ The program has no purchased certificate, so Windows does not know the publisher
 
 ## Tweaks
 
-✅ recommended, ⚠ optional, ⛔ not recommended, 🔒 lowers security, 🎮 may affect anti-cheat, 🧪 not yet tested on real hardware or for its effect, and therefore never preselected.
+✅ recommended, ⚠ optional, ⛔ not recommended, 🔒 lowers security, 🎮 may affect anti-cheat, 🧪 not yet tested on real hardware or for its effect, and therefore not ticked when the program opens.
+
+"Recommended" also includes tweaks that could improve performance in theory but have no proven effect. The program says so for each of them.
 
 Reasons, sources and exact values are in the [tweak list](docs/tweak-list.md).
 
@@ -59,27 +75,28 @@ Reasons, sources and exact values are in the [tweak list](docs/tweak-list.md).
 
 | Section | Tweaks |
 |---|---|
-| Windows | ✅ Turn on Game Mode<br>✅🧪 Turn off notifications<br>✅ Turn off "Get me up to date"<br>✅ Turn off mouse acceleration<br>⚠ Turn on "Do not disturb" (opens the setting)<br>⚠🧪 Turn off Bluetooth<br>⚠ Turn off Dynamic Lighting<br>⚠🧪 Turn off restart notifications from Windows Update<br>⚠ Turn on enhanced file search<br>⚠ Terminal starts with PowerShell 7<br>⛔🧪 Turn off updates for other Microsoft products<br>⛔🧪 Block Edge |
-| Performance | ✅ Reset old timer tweaks<br>⚠ "Ultimate Performance" power plan (laptop ⛔)<br>⚠ Reduce visual effects<br>⚠ Turn off transparency and animations<br>⚠ Games priority "High"<br>⚠ Win32PrioritySeparation 26<br>⚠ SystemResponsiveness 10<br>⚠ Reduce Adobe services<br>⚠🧪 Turn off Intel remote management service (LMS)<br>⚠🧪 Hibernation as default (laptop)<br>⛔🔒🎮 Turn off Memory Integrity |
-| Graphics | ✅ Turn off background recording<br>✅🧪 Highest refresh rate<br>✅🧪 Turn on Optimizations for windowed games<br>✅🧪 Turn on HAGS (hardware-accelerated GPU scheduling)<br>⚠ Turn off GameDVR |
-| Network | ✅ Turn off updates over metered connections<br>✅ Turn off updates from other devices<br>⚠ Turn off network throttling<br>⚠🧪 Turn off Energy-Efficient Ethernet (✅ for Intel I225/I226) |
+| Windows | ✅ Turn on Game Mode<br>✅🧪 Turn off notifications<br>✅ Turn off "Get me up to date"<br>✅ Turn off mouse acceleration<br>⚠ Turn on "Do not disturb" (opens the setting)<br>⚠🧪 Turn off Bluetooth<br>✅ Turn off Dynamic Lighting<br>⚠🧪 Turn off restart notifications from Windows Update<br>⚠ Turn on enhanced file search<br>⚠ Terminal starts with PowerShell 7<br>⛔🧪 Turn off updates for other Microsoft products<br>⛔🧪 Block Edge |
+| Performance | ✅ Reset old timer tweaks<br>✅ "Ultimate Performance" power plan (laptop ⛔)<br>✅ Reduce visual effects<br>✅ Turn off transparency and animations<br>✅ Games priority "High"<br>✅ Win32PrioritySeparation 26<br>✅ SystemResponsiveness 10<br>✅ Reduce Adobe services<br>✅🧪 Turn off Intel remote management service (LMS)<br>⚠🧪 Hibernation as default (laptop)<br>⛔🔒🎮 Turn off Memory Integrity |
+| Graphics | ✅ Turn off background recording<br>✅🧪 Highest refresh rate<br>✅🧪 Turn on Optimizations for windowed games<br>✅🧪 Turn on HAGS (hardware-accelerated GPU scheduling)<br>✅ Turn off GameDVR |
+| Network | ✅ Turn off updates over metered connections<br>✅ Turn off updates from other devices<br>✅ Turn off network throttling<br>✅🧪 Turn off Energy-Efficient Ethernet |
 | Privacy | ✅ Turn off data collection switches<br>⚠🧪 Turn off "Share across devices"<br>⚠🧪 Turn off cloud search, search history and search highlights |
 
 ### Nvidia only
 
 All 🧪: Reading has been checked on a real card, setting so far only for V-Sync.
 
-✅ Turn off V-Sync, ✅ Low Latency Mode, ✅ Texture filtering quality: "High performance", ⚠ Choose the OpenGL graphics card, ⚠ Turn off antialiasing gamma correction, ⚠ Power management: "Prefer maximum performance" (laptop ⛔), ⚠ Turn on anisotropic sample optimization
+✅ Turn off V-Sync, ✅🎮 Low Latency Mode, ✅ Texture filtering quality: "High performance", ✅ Choose the OpenGL graphics card (⚠ with several Nvidia cards), ✅ Power management: "Prefer maximum performance" (laptop ⛔), ✅ Turn on anisotropic sample optimization, ⚠ Turn off antialiasing gamma correction
 
 ### AMD only
 
 **All 🧪: not tested on real AMD hardware.**
 
-⚠🎮 Turn on Radeon Anti-Lag, ⚠ Turn off AMD Software overlay, ads and animations, ⚠ Turn off AMD keyboard shortcuts, ⚠ Texture filtering quality: "Performance", ⚠ Turn off tessellation
+✅ Turn off AMD Software overlay, ads and animations, ✅ Texture filtering quality: "Performance", ✅ Turn off tessellation, ⚠ Turn off AMD keyboard shortcuts, ⚠🎮 Turn on Radeon Anti-Lag
 
 ## Risks
 
 - **Turning off Memory Integrity** weakens the protection against malware in the Windows kernel. Some games or anti-cheats require it. That is why the program names this tweak once more before it starts.
+- **Low Latency Mode (Nvidia):** The anti-cheat BattlEye [advises turning it off](https://www.battleye.com/support/faq/), because other programs can be closed by mistake while you play. That is why only the button "All" selects it.
 - **Blocking Edge** can break links in Windows and some apps.
 - Driver tweaks apply to all games. A driver update can reset them.
 - Measure for yourself, for example with CapFrameX, and change only a few things at a time.

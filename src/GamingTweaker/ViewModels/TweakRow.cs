@@ -45,6 +45,7 @@ public sealed class TweakRow : Observable
             var parts = new List<string>();
             if (Option?.Warning is { } fromOption) parts.Add(fromOption);
             else if (Tweak.Warning is { } own) parts.Add(own);
+            if (Tweak.PossibleGain is { } gain) parts.Add(Tr("Why it is recommended: ", "Warum empfohlen: ") + gain + Tr(" This is plausible in theory, but not proven.", " Das ist theoretisch plausibel, aber nicht belegt."));
             if (IsSecurity) parts.Add(Tr("Lowers the security of your PC.", "Senkt die Sicherheit deines PCs."));
             if (IsAntiCheat) parts.Add(Tr("May affect anti-cheat programs.", "Kann Anti-Cheat-Programme betreffen."));
             if (Tweak.UntestedNote is { } note) parts.Add(Tr("Untested: ", "Ungetestet: ") + note);
@@ -65,6 +66,10 @@ public sealed class TweakRow : Observable
             OptionChanged?.Invoke(this);
         }
     }
+
+    /// <summary>Gewählt ist eine schlechter eingestufte Variante als die vorgesehene. Die drei Knöpfe stellen das zurück.</summary>
+    public bool HasWorseOption => HasOptions && Option!.Rating > Options[0].Rating;
+    public void ResetOption() => Option = Options[0];
 
     public event Action<TweakRow>? OptionChanged;
     public event Action? CheckedChanged;

@@ -21,9 +21,9 @@ public sealed class UiText : Observable
     public string Recommended => Tr("Recommended", "Empfohlen");
     public string Optional => Tr("Optional", "Optional");
     public string NotRecommended => Tr("Not recommended", "Nicht empfohlen");
-    public string SelectRecommended => Tr("Select recommended", "Empfohlene auswählen");
+    public string Presets => Tr("Choose a selection", "Auswahl festlegen");
+    public string SelectSection => Tr("Select this section", "Diesen Bereich auswählen");
     public string SelectAll => Tr("Select all", "Alle auswählen");
-    public string SelectNone => Tr("Clear selection", "Alle abwählen");
     public string Search => Tr("Search", "Suchen");
     public string StartupIntro => Tr("Ticked programs no longer start with Windows. This is saved the same way Task Manager does it. Apps from the Microsoft Store have to be turned off there.",
         "Angehakte Programme starten nicht mehr mit Windows. Gespeichert wird das wie im Task-Manager. Apps aus dem Microsoft Store schaltest du dort selbst ab.");
